@@ -1,0 +1,214 @@
+/* =========================================================================
+   Новые Горизонты · секция «Видео» (владелец: videos)
+   Кинокарточка + сетка (на телефоне лента вбок). Ken Burns на постерах,
+   пульсирующая кнопка воспроизведения, «скоро»: плёнка с бликом.
+   Префикс классов: .vid-
+   ========================================================================= */
+.nh-section--videos{isolation:isolate;--vid-gap:clamp(16px,2vw,28px);--vid-r:var(--radius-lg)}
+/* Мягкое сияние и луч проектора над секцией */
+.nh-section--videos::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:min(1100px,100%);pointer-events:none;
+  background:
+    radial-gradient(42% 38% at 50% 0%,rgba(var(--accent-3-rgb),.13),transparent 72%),
+    radial-gradient(30% 32% at 16% 48%,rgba(var(--accent-rgb),.08),transparent 72%),
+    radial-gradient(30% 32% at 86% 62%,rgba(var(--accent-2-rgb),.07),transparent 72%)}
+.nh-section--videos::after{content:"";position:absolute;z-index:-1;left:50%;top:0;width:min(1100px,100%);height:min(640px,70%);transform:translateX(-50%);pointer-events:none;
+  background:conic-gradient(from 158deg at 50% 0%,transparent 0deg,rgba(var(--accent-rgb),.075) 22deg,transparent 44deg);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 88%);mask-image:linear-gradient(180deg,#000,transparent 88%)}
+
+/* ---------- Заголовок ---------- */
+.vid-head{align-items:end}
+.vid-head__main{display:grid;gap:18px;justify-items:start;min-width:0}
+.vid-head__lead{justify-self:end;max-width:44ch}
+@media (max-width:860px){.vid-head__lead{justify-self:start}}
+
+/* ---------- Раскладка ---------- */
+.vid-layout{display:grid;gap:clamp(28px,4vw,48px)}
+.vid-reel{position:relative;min-width:0}
+.vid-reel__track{display:grid;grid-template-columns:repeat(var(--vid-cols,3),minmax(0,1fr));gap:var(--vid-gap)}
+.vid-reel__bar{display:none}
+@media (max-width:1023px){.vid-reel__track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- Карточка ---------- */
+.vid-card{--film-h:14px;--film-t:22px;position:relative;display:grid;gap:16px;align-content:start;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vid-card__media{container:vidm/inline-size;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9;border-radius:var(--vid-r);background:linear-gradient(160deg,var(--bg-3),var(--bg-2));box-shadow:0 0 0 1px var(--line),0 22px 60px rgba(0,0,0,.42);transform:translateZ(0);transition:transform .6s var(--ease-out),box-shadow .6s var(--ease-out)}
+
+/* Постер и медленный наезд камеры (Ken Burns) */
+.vid-card__zoom{position:absolute;inset:0;transform:translate3d(calc(var(--vx,0) * -1.2%),calc(var(--vy,0) * -1.2%),0);transition:transform 1.1s var(--ease-out)}
+/* Блик за курсором (координаты задаёт JS при наведении мышью) */
+.vid-card__media::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(55% 75% at var(--gx,50%) var(--gy,35%),rgba(255,255,255,.15),rgba(var(--accent-rgb),.05) 45%,transparent 70%);transition:opacity .6s var(--ease-out)}
+.vid-card__poster,.vid-card__preview{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover}
+.vid-card__poster{transform-origin:var(--kb-o,50% 50%);animation:vid-kb var(--kb-d,24s) ease-in-out infinite alternate;will-change:transform;transition:filter .6s var(--ease-out),opacity .9s var(--ease-out)}
+.vid-card__poster.is-pending{opacity:0}
+@keyframes vid-kb{from{transform:scale(1.04)}to{transform:scale(1.17) translate3d(var(--kb-x,-2%),var(--kb-y,-1.5%),0)}}
+.vid-card__preview{opacity:0;transition:opacity .6s var(--ease-out)}
+.vid-card.is-previewing .vid-card__preview{opacity:1}
+.vid-card__vposter{background:#000}
+/* Без постера: собственный «кадр» в цветах темы */
+.vid-card__art{background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 4px),
+  radial-gradient(70% 90% at 18% 8%,rgba(var(--accent-rgb),.32),transparent 62%),
+  radial-gradient(70% 90% at 92% 100%,rgba(var(--accent-2-rgb),.26),transparent 62%),
+  radial-gradient(50% 60% at 60% 40%,rgba(var(--accent-3-rgb),.22),transparent 70%),
+  linear-gradient(160deg,var(--bg-3),var(--bg))}
+
+/* Затемнение для читаемости и «кашет» при наведении */
+.vid-card__shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(var(--bg-rgb),.38) 0%,rgba(var(--bg-rgb),0) 30%,rgba(var(--bg-rgb),0) 55%,rgba(var(--bg-rgb),.5) 100%),radial-gradient(85% 75% at 50% 50%,transparent 45%,rgba(var(--bg-rgb),.38) 100%);transition:opacity .6s var(--ease-out)}
+.vid-card__bars{position:absolute;inset:0;z-index:2;pointer-events:none}
+.vid-card__bars::before,.vid-card__bars::after{content:"";position:absolute;left:0;right:0;height:10%;background:#000;transform:scaleY(0);transition:transform .7s var(--ease-out)}
+.vid-card__bars::before{top:0;transform-origin:50% 0}
+.vid-card__bars::after{bottom:0;transform-origin:50% 100%}
+
+/* ---------- Кнопка воспроизведения ---------- */
+.vid-card__center{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none}
+.vid-play{--s:clamp(60px,6vw,74px);position:relative;display:grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%;pointer-events:auto}
+.vid-play__core{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:50%;color:#fff;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.34),rgba(255,255,255,.06) 62%),rgba(var(--bg-rgb),.3);border:1px solid rgba(255,255,255,.5);box-shadow:0 12px 40px rgba(0,0,0,.45),0 0 0 7px rgba(255,255,255,.07),0 0 46px rgba(var(--accent-rgb),.35);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);transition:transform .55s var(--ease-spring),box-shadow .5s var(--ease-out),border-color .4s,color .3s}
+.vid-play__core::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grad-horizon);opacity:0;transition:opacity .45s var(--ease-out)}
+.vid-play__core>svg{position:relative;width:34%;height:34%;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+.vid-play__core>svg{margin-left:8%}
+.vid-play__ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);pointer-events:none;animation:vid-ring 2.8s var(--ease-out) infinite}
+.vid-play__ring--2{animation-delay:1.4s}
+@keyframes vid-ring{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.85);opacity:0}}
+.vid-card.is-ready:active .vid-play__core{transform:scale(.94)}
+
+/* ---------- Чипы: площадка и длительность ---------- */
+.vid-card__chips{position:absolute;z-index:4;top:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 128px);pointer-events:none}
+.vid-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--radius-pill);background:rgba(5,9,18,.62);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#eaf2ff;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap}
+.vid-chip i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.vid-chip--rutube i{background:#1f9bff;box-shadow:0 0 8px rgba(31,155,255,.7)}
+.vid-chip--vk i{background:#2787f5;box-shadow:0 0 8px rgba(39,135,245,.7)}
+.vid-chip--youtube i{background:#ff3d3d;box-shadow:0 0 8px rgba(255,61,61,.7)}
+.vid-chip--dzen i{background:#f2f2f2;box-shadow:0 0 8px rgba(255,255,255,.6)}
+.vid-chip .icon{font-size:13px;color:var(--accent)}
+.vid-chip--time{font-variant-numeric:tabular-nums}
+
+/* ---------- Подпись ---------- */
+.vid-card__body{display:grid;gap:6px;min-width:0;padding-inline:4px}
+.vid-card__title{font-size:clamp(1rem,1.25vw,1.15rem);line-height:1.3;letter-spacing:-.01em}
+.vid-card__btn{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;text-align:left;cursor:pointer;transition:color .3s;-webkit-tap-highlight-color:transparent}
+.vid-card__text{color:var(--muted);font-size:var(--fs-small);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@supports selector(:has(*)){
+  .vid-card__btn:focus-visible{outline:none}
+  .vid-card:has(.vid-card__btn:focus-visible) .vid-card__media{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent),0 22px 60px rgba(0,0,0,.42)}
+  .vid-card:has(.vid-card__btn:focus-visible) .vid-card__btn{color:var(--accent)}
+}
+
+/* ---------- Наведение (только устройства с мышью) ---------- */
+@media (hover:hover) and (pointer:fine){
+  .vid-card:hover .vid-card__media{transform:translateY(-6px);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.35),0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(var(--accent-rgb),.16)}
+  .vid-card:hover .vid-card__zoom{transform:translate3d(calc(var(--vx,0) * -1.8%),calc(var(--vy,0) * -1.8%),0) scale(1.07)}
+  .vid-card:hover .vid-card__media::after{opacity:1}
+  .vid-card:hover .vid-card__shade{opacity:.7}
+  .vid-card:hover .vid-card__bars::before,.vid-card:hover .vid-card__bars::after{transform:scaleY(1)}
+  .vid-card.is-ready:hover .vid-play__core{transform:scale(1.1);border-color:transparent;color:var(--on-accent);box-shadow:0 16px 50px rgba(var(--accent-rgb),.5),0 0 0 9px rgba(var(--accent-rgb),.14)}
+  .vid-card.is-ready:hover .vid-play__core::before{opacity:1}
+  .vid-card.is-ready:hover .vid-play__core>svg{filter:none}
+  .vid-card.is-ready:hover .vid-play__ring{border-color:rgba(var(--accent-rgb),.85)}
+  .vid-card.is-ready:hover .vid-card__btn{color:var(--accent)}
+  .vid-card.is-soon:hover .vid-play__core{transform:scale(1.08);border-color:rgba(var(--accent-rgb),.75);box-shadow:0 14px 44px rgba(0,0,0,.45),0 0 0 8px rgba(var(--accent-rgb),.12),0 0 60px rgba(var(--accent-rgb),.45)}
+  .vid-card.is-soon:hover .vid-card__poster{filter:saturate(1.05) brightness(1)}
+  .vid-card.is-soon:hover .vid-film{opacity:.7}
+  .vid-card.is-previewing .vid-play__ring{opacity:0;animation:none}
+}
+
+/* ---------- «Видео скоро появится» ---------- */
+.vid-card.is-soon .vid-card__poster{filter:saturate(.9) brightness(.88)}
+.vid-film{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,rgba(var(--bg-rgb),.04),rgba(var(--bg-rgb),.3)),radial-gradient(60% 55% at 50% 50%,rgba(var(--accent-3-rgb),.14),transparent 75%);transition:opacity .6s var(--ease-out)}
+.vid-film__strip{position:absolute;left:0;right:0;height:var(--film-h);overflow:hidden;background:rgba(2,4,10,.78);box-shadow:0 0 0 1px rgba(255,255,255,.05)}
+.vid-film__strip--top{top:0}
+.vid-film__strip--bottom{bottom:0}
+.vid-film__strip::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--film-t) * -1);right:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Crect x='7' y='4.5' width='10' height='7' rx='1.8' fill='%23fff' fill-opacity='.5'/%3E%3C/svg%3E") 0 50%/var(--film-t) var(--film-h) repeat-x;animation:vid-film 1.5s linear infinite}
+.vid-film__strip--bottom::before{animation-direction:reverse}
+@keyframes vid-film{to{transform:translateX(var(--film-t))}}
+.vid-film__shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 34%,rgba(255,255,255,.12) 46%,rgba(var(--accent-rgb),.14) 50%,transparent 62%);transform:translateX(-100%);animation:vid-shine 4.6s var(--ease-in-out) infinite}
+@keyframes vid-shine{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+.vid-card.is-soon .ph-badge,.vid-card.is-soon .vid-card__chips{top:calc(var(--film-h) + 10px)}
+
+.vid-play--soon::before{content:"";position:absolute;inset:-45%;border-radius:50%;background:radial-gradient(circle,rgba(var(--accent-rgb),.34),transparent 64%);pointer-events:none;animation:vid-glow 3.4s ease-in-out infinite}
+@keyframes vid-glow{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+.vid-play--soon .vid-play__core{color:#fff;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.3),rgba(255,255,255,.05) 62%),rgba(var(--bg-rgb),.36);border-color:rgba(255,255,255,.45)}
+.vid-play--soon .vid-play__ring{border-color:rgba(var(--accent-rgb),.7);animation-duration:3.2s}
+.vid-play--soon .vid-play__ring--2{animation-delay:1.6s}
+.vid-soon{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 10px;border-radius:var(--radius-pill);background:rgba(5,9,18,.66);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#eaf2ff;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.vid-soon i{width:7px;height:7px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 10px rgba(var(--accent-2-rgb),.9);animation:vid-blink 1.6s ease-in-out infinite}
+@keyframes vid-blink{0%,100%{opacity:1}50%{opacity:.28}}
+/* Отклик на нажатие по ролику, которого ещё нет */
+.vid-card.is-nudged .vid-play__core{animation:vid-nudge .6s var(--ease-out)}
+.vid-card.is-nudged .vid-soon{animation:vid-nudge-pill .6s var(--ease-out)}
+@keyframes vid-nudge{0%{transform:scale(1)}30%{transform:scale(.86)}62%{transform:scale(1.09)}100%{transform:scale(1)}}
+@keyframes vid-nudge-pill{30%{transform:translateY(3px)}62%{transform:translateY(-2px)}100%{transform:none}}
+
+/* ---------- Главная кинокарточка ---------- */
+.vid-card--featured{--film-h:20px;--film-t:30px}
+.vid-card--featured .vid-play{--s:clamp(82px,8vw,112px)}
+.vid-card--featured .vid-card__title{font-size:clamp(1.2rem,2.2vw,2.1rem);line-height:1.18}
+.vid-card--featured .vid-card__text{-webkit-line-clamp:3;color:var(--text-2);font-size:var(--fs-body)}
+.vid-card--featured .vid-soon{font-size:12px;padding:7px 14px 7px 12px}
+@media (min-width:1200px){
+  .vid-card--featured{display:block;padding:1px;overflow:hidden;isolation:isolate;border-radius:var(--radius-xl);background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 36%,rgba(255,255,255,.04) 64%,rgba(var(--accent-rgb),.34));box-shadow:0 34px 100px rgba(0,0,0,.5),0 0 90px rgba(var(--accent-3-rgb),.12)}
+  /* Свет, бегущий по рамке при наведении */
+  .vid-card--featured::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:160%;aspect-ratio:1;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 62%,rgba(var(--accent-rgb),.95) 76%,rgba(var(--accent-2-rgb),.95) 86%,transparent 96%);transform:translate(-50%,-50%);opacity:0;transition:opacity .7s var(--ease-out)}
+  .vid-card--featured .vid-card__media{aspect-ratio:21/9;border-radius:calc(var(--radius-xl) - 1px);box-shadow:none}
+  .vid-card--featured .vid-card__shade{background:linear-gradient(90deg,rgba(var(--bg-rgb),.84) 0%,rgba(var(--bg-rgb),.38) 36%,transparent 60%),linear-gradient(0deg,rgba(var(--bg-rgb),.72) 0%,transparent 46%),linear-gradient(180deg,rgba(var(--bg-rgb),.32),transparent 24%)}
+  .vid-card--featured .vid-card__body{position:absolute;z-index:5;left:1px;bottom:1px;max-width:min(620px,50%);gap:12px;padding:clamp(30px,3.2vw,48px);padding-bottom:calc(clamp(30px,3.2vw,48px) + 4px);pointer-events:none}
+  .vid-card--featured.is-soon .vid-card__body{padding-bottom:calc(clamp(30px,3.2vw,48px) + var(--film-h))}
+  .vid-card--featured .vid-card__btn{pointer-events:auto}
+  .vid-card--featured .vid-card__title{text-shadow:0 2px 24px rgba(0,0,0,.45)}
+}
+@media (min-width:1200px) and (hover:hover) and (pointer:fine){
+  .vid-card--featured:hover::before{opacity:1;animation:vid-orbit 4.5s linear infinite}
+  .vid-card--featured:hover .vid-card__media{transform:none;box-shadow:none}
+}
+@supports selector(:has(*)){
+  @media (min-width:1200px){
+    .vid-card--featured:has(.vid-card__btn:focus-visible){box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent),0 34px 100px rgba(0,0,0,.5)}
+    .vid-card--featured:has(.vid-card__btn:focus-visible) .vid-card__media{box-shadow:none}
+  }
+}
+@keyframes vid-orbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* ---------- Небольшие карточки (ширина кадра до 560px): компактная плёнка,
+   метка «скоро» уходит вниз кадра и не спорит с кнопкой и бейджем ---------- */
+@container vidm (max-width:560px){
+  .vid-card__media>*{--film-h:11px;--film-t:17px}
+  .vid-card .vid-play{--s:56px}
+  .vid-card--featured .vid-play{--s:64px}
+  .vid-card .vid-soon{position:absolute;left:0;right:0;bottom:calc(var(--film-h) + 10px);width:max-content;margin-inline:auto;padding:5px 10px 5px 9px;font-size:10px;letter-spacing:.07em}
+  .vid-card .vid-soon i{width:6px;height:6px}
+  .vid-card .ph-badge{left:10px;padding:4px 9px;font-size:10px}
+  .vid-card .vid-card__chips{right:10px}
+}
+
+/* ---------- Пустая секция ---------- */
+.vid-empty{--film-h:18px;--film-t:26px;position:relative;overflow:hidden;isolation:isolate;display:grid;justify-items:center;gap:10px;padding:clamp(64px,9vw,104px) 24px;text-align:center;border-radius:var(--radius-lg);border:1px solid var(--line);background:radial-gradient(60% 80% at 50% 0%,rgba(var(--accent-3-rgb),.14),transparent 70%),var(--grad-surface)}
+.vid-empty .vid-film{z-index:0;background:none}
+.vid-empty>:not(.vid-film){position:relative;z-index:1}
+.vid-empty__icon{display:grid;place-items:center;width:72px;height:72px;margin-bottom:6px;border-radius:50%;background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.3);color:var(--accent);font-size:30px;box-shadow:0 0 50px rgba(var(--accent-rgb),.25);animation:nh-float 5s ease-in-out infinite}
+.vid-empty__title{font-family:var(--font-head);font-weight:700;font-size:var(--fs-h3);color:var(--text)}
+.vid-empty__text{max-width:46ch;color:var(--muted)}
+
+/* ---------- Телефон: лента с прокруткой вбок ---------- */
+@media (max-width:767px){
+  .nh-section--videos{--vid-r:var(--radius)}
+  .vid-card__media{box-shadow:0 0 0 1px var(--line),0 14px 34px rgba(0,0,0,.38)}
+  .vid-card__chips{top:10px;right:10px}
+  .vid-card--featured .vid-card__body{gap:8px}
+  .vid-reel__track{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(80%,330px);gap:14px;margin-inline:calc(var(--gutter) * -1);padding:2px var(--gutter) 18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gutter);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .vid-reel__track::-webkit-scrollbar{display:none}
+  .vid-reel__track>.vid-card{scroll-snap-align:start}
+  .vid-reel__bar{position:relative;display:block;width:min(150px,40%);height:3px;margin:4px auto 0;overflow:hidden;border-radius:3px;background:rgba(255,255,255,.1);opacity:0;transition:opacity .4s}
+  .vid-reel__bar.is-on{opacity:1}
+  .vid-reel__bar span{position:absolute;top:0;bottom:0;left:0;width:calc(var(--vid-w,.4) * 100%);border-radius:inherit;background:var(--grad-horizon);transform:translateX(calc(var(--vid-p,0) * (1 / var(--vid-w,.4) - 1) * 100%))}
+}
+
+/* ---------- Анимации: вне экрана на паузе; мягкий и выключенный режимы ---------- */
+.nh-section--videos.vid-paused *,.nh-section--videos.vid-paused *::before,.nh-section--videos.vid-paused *::after{animation-play-state:paused!important}
+html.motion-soft .vid-card__poster,html.motion-off .vid-card__poster{animation:none;transform:scale(1.04)}
+html.motion-soft .vid-play__ring,html.motion-off .vid-play__ring{animation:none;opacity:0}
+html.motion-soft .vid-film__strip::before,html.motion-off .vid-film__strip::before,
+html.motion-soft .vid-film__shine,html.motion-off .vid-film__shine,
+html.motion-soft .vid-play--soon::before,html.motion-off .vid-play--soon::before,
+html.motion-soft .vid-soon i,html.motion-off .vid-soon i,
+html.motion-soft .vid-empty__icon,html.motion-off .vid-empty__icon,
+html.motion-soft .vid-card.is-nudged .vid-play__core,html.motion-off .vid-card.is-nudged .vid-play__core,
+html.motion-soft .vid-card.is-nudged .vid-soon,html.motion-off .vid-card.is-nudged .vid-soon{animation:none}
+html.motion-soft .vid-card--featured::before,html.motion-off .vid-card--featured::before{display:none}

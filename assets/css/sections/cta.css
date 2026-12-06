@@ -1,0 +1,132 @@
+/* =========================================================================
+   Новые Горизонты · финальный призыв (cta) · владелец: steps
+   Слои (снизу вверх): небо-градиент → сетка из мягких пятен (CSS) →
+   холст сияния и искр → зарево → солнце → три слоя гор → контент.
+   Параллакс гор и восход солнца: scroll-driven CSS (там, где поддержано),
+   только при html.motion-full. Скрытое состояние заголовка ставит JS
+   (.is-armed), поэтому без JS текст виден сразу.
+   ========================================================================= */
+.nh-section--cta{padding-block:0;isolation:isolate}
+.cta-band{--mb:clamp(190px,27vw,400px);--mm:clamp(130px,19vw,290px);--mf:clamp(80px,11.5vw,170px);
+  position:relative;overflow:hidden;padding:clamp(120px,14vw,200px) 0 calc(var(--mb) * .78)}
+@supports (overflow:clip){.cta-band{overflow:clip}}
+
+/* ---------- Небо ---------- */
+.cta-sky{position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(var(--bg-rgb),0) 0%,rgba(var(--accent-3-rgb),.06) 30%,rgba(var(--accent-3-rgb),.12) 56%,rgba(var(--accent-2-rgb),.15) 78%,rgba(var(--accent-2-rgb),.08) 92%,var(--bg) 100%)}
+.cta-mesh,.cta-canvas{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 100%)}
+.cta-mesh{position:absolute;inset:0;overflow:hidden}
+.cta-blob{position:absolute;border-radius:50%;will-change:transform}
+.cta-blob--1{width:max(62vw,440px);aspect-ratio:1;left:-16vw;top:6%;background:radial-gradient(closest-side,rgba(var(--accent-rgb),.2),transparent)}
+.cta-blob--2{width:max(56vw,400px);aspect-ratio:1;right:-14vw;top:-4%;background:radial-gradient(closest-side,rgba(var(--accent-3-rgb),.26),transparent)}
+.cta-blob--3{width:max(74vw,520px);aspect-ratio:1.5;left:13vw;bottom:-8%;background:radial-gradient(closest-side,rgba(var(--accent-2-rgb),.2),transparent)}
+.cta-blob--4{width:max(40vw,300px);aspect-ratio:1;left:32vw;top:16%;background:radial-gradient(closest-side,rgba(var(--accent-3-rgb),.15),transparent)}
+html.motion-full .cta-blob--1{animation:cta-float-a 17s ease-in-out infinite alternate}
+html.motion-full .cta-blob--2{animation:cta-float-b 21s ease-in-out -5s infinite alternate}
+html.motion-full .cta-blob--3{animation:cta-float-c 19s ease-in-out -9s infinite alternate}
+html.motion-full .cta-blob--4{animation:cta-float-a 23s ease-in-out -13s infinite alternate-reverse}
+@keyframes cta-float-a{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(14vw,6vw,0) scale(1.18)}}
+@keyframes cta-float-b{0%{transform:translate3d(0,0,0) scale(1.1)}100%{transform:translate3d(-12vw,8vw,0) scale(.9)}}
+@keyframes cta-float-c{0%{transform:translate3d(-6vw,0,0) scale(.95)}100%{transform:translate3d(8vw,-5vw,0) scale(1.12)}}
+.cta-canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+
+/* Зарево над хребтом и солнце, встающее из-за гор */
+.cta-dawn{position:absolute;left:-10%;right:-10%;bottom:0;height:78%;
+  background:radial-gradient(ellipse 58% 52% at 50% 92%,rgba(var(--accent-2-rgb),.36),rgba(var(--accent-3-rgb),.13) 46%,transparent 74%)}
+.cta-sun{--sun:clamp(210px,24vw,360px);position:absolute;left:50%;bottom:calc(var(--mb) * .38);width:var(--sun);height:var(--sun);margin-left:calc(var(--sun) / -2);border-radius:50%;
+  background:radial-gradient(circle,#fff 0,rgba(255,240,222,.96) 9%,rgba(var(--accent-2-rgb),.78) 22%,rgba(var(--accent-2-rgb),.26) 44%,rgba(var(--accent-3-rgb),.08) 60%,transparent 70%)}
+html.motion-full .cta-sun{animation:cta-glow 6s ease-in-out infinite alternate}
+@keyframes cta-glow{to{filter:brightness(1.12) saturate(1.1)}}
+
+/* ---------- Горы ---------- */
+.cta-range{position:absolute;left:0;right:0;bottom:0;height:var(--mb)}
+.cta-mtn{position:absolute;left:0;bottom:-1px;display:block;width:100%;max-width:none;overflow:visible}
+.cta-mtn--back{height:var(--mb)}
+.cta-mtn--mid{height:var(--mm)}
+.cta-mtn--front{height:var(--mf);bottom:-2px}
+.cta-ms--b1{stop-color:#1d1d48}
+.cta-ms--b2{stop-color:var(--bg-2)}
+.cta-ms--m1{stop-color:#0e1631}
+.cta-ms--m2{stop-color:var(--bg)}
+.cta-ms--r0{stop-color:var(--accent-2);stop-opacity:0}
+.cta-ms--r1{stop-color:var(--accent-2);stop-opacity:.85}
+@supports (color:color-mix(in oklab,red 50%,blue)){
+  .cta-ms--b1{stop-color:color-mix(in oklab,var(--accent-3) 26%,var(--bg-3))}
+  .cta-ms--m1{stop-color:color-mix(in oklab,var(--accent-3) 9%,var(--bg-2))}
+}
+.cta-mtn__rim{fill:none;stroke-width:1.4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.cta-mtn__front{fill:var(--bg)}
+
+/* ---------- Контент ---------- */
+.cta-inner{position:relative;z-index:2;display:grid;justify-items:center;gap:clamp(18px,2.2vw,28px);text-align:center}
+/* мягкая подложка под текстом: читаемость поверх сияния без резких краёв */
+.cta-inner::before{content:"";position:absolute;left:50%;top:50%;z-index:-1;width:min(1100px,120%);height:125%;transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(closest-side,rgba(var(--bg-rgb),.5),rgba(var(--bg-rgb),.22) 55%,transparent)}
+.cta-title{max-width:15ch;font-size:clamp(2.05rem,9.4vw,6.3rem);font-weight:800;line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+.cta-w{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em .03em .14em;margin:-.06em -.03em -.14em}
+.cta-w__i{display:inline-block;transform-origin:0 100%}
+.cta-w--grad .cta-w__i{background:var(--grad-horizon);background-size:200% 100%;background-position:0 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+html.motion-full .cta-w--grad .cta-w__i{animation:cta-shimmer 7s ease-in-out infinite alternate}
+@keyframes cta-shimmer{to{background-position:100% 50%}}
+/* поднимаются из-за «горизонта» по словам */
+.cta-title.is-armed .cta-w__i{transform:translate3d(0,112%,0) rotate(7deg);opacity:0}
+.cta-title.is-armed.is-in .cta-w__i{transform:none;opacity:1;transition:transform 1.15s var(--ease-out) calc(var(--i,0) * 95ms),opacity .7s var(--ease-out) calc(var(--i,0) * 95ms)}
+html.is-preview .cta-title .cta-w__i{transform:none!important;opacity:1!important}
+
+.cta-text{max-width:46ch;font-size:var(--fs-lead);line-height:1.6;color:var(--text-2);text-shadow:0 2px 24px rgba(var(--bg-rgb),.85)}
+.cta-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px;margin-top:clamp(4px,1vw,12px)}
+.cta-btn{min-height:64px;padding:0 34px;font-size:1.06rem}
+.cta-btn--secondary{--btn-bg:rgba(255,255,255,.07);--btn-bd:rgba(255,255,255,.2)}
+.cta-btn--secondary .icon{color:var(--accent)}
+.cta-btn--secondary .cta-btn__ext{color:var(--text-2);font-size:1em;transition:transform var(--dur) var(--ease-out)}
+.cta-btn--secondary:hover .cta-btn__ext{transform:translate(2px,-2px)}
+
+/* Магнитная главная кнопка: вращающийся ореол + пульсирующее кольцо */
+@property --cta-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.cta-mag{position:relative;isolation:isolate;display:inline-flex;border-radius:var(--radius-pill)}
+.cta-halo{position:absolute;inset:-5px;z-index:-1;border-radius:inherit;opacity:.6;filter:blur(16px);
+  background:conic-gradient(from var(--cta-a),var(--accent),var(--accent-3),var(--accent-2),var(--accent));transition:opacity var(--dur) var(--ease-out),filter var(--dur) var(--ease-out)}
+.cta-mag:hover .cta-halo{opacity:.95;filter:blur(20px)}
+.cta-mag::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;border:1px solid rgba(var(--accent-rgb),.65);opacity:0;pointer-events:none}
+html.motion-full .cta-halo{animation:cta-spin 5s linear infinite}
+html.motion-full .cta-mag::after{animation:cta-ping 3s var(--ease-out) 1.2s infinite}
+@keyframes cta-spin{to{--cta-a:360deg}}
+@keyframes cta-ping{0%{opacity:.75;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.22,1.5)}}
+.cta-btn--primary{box-shadow:0 14px 40px rgba(var(--accent-rgb),.32),inset 0 1px 0 rgba(255,255,255,.4)}
+
+/* Пауза бесконечных анимаций, когда секция вне экрана */
+.cta-band.is-live:not(.is-playing) .cta-blob,
+.cta-band.is-live:not(.is-playing) .cta-halo,
+.cta-band.is-live:not(.is-playing) .cta-mag::after,
+.cta-band.is-live:not(.is-playing) .cta-sun,
+.cta-band.is-live:not(.is-playing) .cta-w--grad .cta-w__i{animation-play-state:paused}
+
+.cta-alt{margin-top:2px;font-size:var(--fs-small);color:var(--muted);text-shadow:0 1px 14px rgba(var(--bg-rgb),.9)}
+.cta-alt__tel{color:var(--text);font-weight:750;white-space:nowrap;background:linear-gradient(var(--accent),var(--accent)) 0 100%/100% 1px no-repeat;padding-bottom:1px;transition:color var(--dur-fast)}
+.cta-alt__tel:hover{color:var(--accent)}
+
+/* ---------- Параллакс и восход по прокрутке ---------- */
+@supports (animation-timeline:view()){
+  html.motion-full .cta-band{view-timeline-name:--cta-band}
+  html.motion-full .cta-mtn--back{animation:cta-rise-back linear both;animation-timeline:--cta-band;animation-range:entry 0% cover 55%}
+  html.motion-full .cta-mtn--mid{animation:cta-rise-mid linear both;animation-timeline:--cta-band;animation-range:entry 0% cover 55%}
+  html.motion-full .cta-sun{animation:cta-sunrise linear both;animation-timeline:--cta-band;animation-range:entry 10% cover 60%}
+  html.motion-full .cta-dawn{animation:cta-dawn linear both;animation-timeline:--cta-band;animation-range:entry 0% cover 60%}
+}
+@keyframes cta-rise-back{from{transform:translate3d(0,24%,0)}to{transform:none}}
+@keyframes cta-rise-mid{from{transform:translate3d(0,12%,0)}to{transform:none}}
+@keyframes cta-sunrise{from{transform:translate3d(0,55%,0) scale(.82);opacity:.35}to{transform:none;opacity:1}}
+@keyframes cta-dawn{from{opacity:.35}to{opacity:1}}
+
+/* ---------- Телефоны ---------- */
+@media (max-width:600px){
+  .cta-band{--mb:230px;--mm:160px;--mf:92px;padding:104px 0 calc(var(--mb) * .74)}
+  .cta-title{letter-spacing:-.04em}
+  .cta-text{font-size:1.02rem}
+  .cta-actions{flex-direction:column;align-items:stretch;width:100%;max-width:380px;gap:12px}
+  .cta-mag{display:flex;width:100%}
+  .cta-btn{width:100%;min-height:60px;padding:0 22px}
+  .cta-sun{--sun:230px}
+  .cta-blob--1{left:-40vw}
+  .cta-blob--2{right:-40vw}
+}

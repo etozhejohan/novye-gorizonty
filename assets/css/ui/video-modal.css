@@ -1,0 +1,125 @@
+/* =========================================================================
+   Новые Горизонты · кинозал: модальный видеоплеер (владелец: videos)
+   Сцена 16:9 с «амбилайтом», шторками-кашетом при открытии и подписью под плеером.
+   Классы: .vm-modal (корень модалки), .vm-* (содержимое).
+   ========================================================================= */
+
+/* ---------- Модалка: прозрачная панель, ширина подстраивается под высоту экрана ---------- */
+.nh-modal.vm-modal{--vm-chrome:210px;padding:clamp(12px,3vw,36px)}
+.nh-modal.vm-modal .nh-modal__backdrop{background:radial-gradient(120% 90% at 50% 45%,rgba(6,10,22,.9) 0%,rgba(1,2,6,.97) 72%);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1)}
+.nh-modal.vm-modal .nh-modal__panel{width:min(1200px,100%,calc((100vh - var(--vm-chrome)) * 16 / 9));max-width:none;padding-top:62px;background:none;border:0;border-radius:0;box-shadow:none;opacity:0;transform:translateY(28px) scale(.94);transition:opacity .5s var(--ease-out),transform .85s var(--ease-out)}
+@supports (height:100dvh){
+  .nh-modal.vm-modal .nh-modal__panel{width:min(1200px,100%,calc((100dvh - var(--vm-chrome)) * 16 / 9))}
+}
+.nh-modal.vm-modal.is-open .nh-modal__panel{opacity:1;transform:none}
+.nh-modal.vm-modal.is-closing .nh-modal__panel{opacity:0;transform:scale(.97);transition-duration:.35s,.45s}
+.nh-modal.vm-modal .nh-modal__body{padding:0}
+.nh-modal.vm-modal .nh-modal__close{top:0;right:0;width:46px;height:46px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nh-modal.vm-modal .nh-modal__close:hover{background:rgba(255,255,255,.16)}
+
+/* ---------- Сцена ---------- */
+.vm{position:relative;display:grid;gap:clamp(14px,2vw,22px)}
+.vm-stage{position:relative;isolation:isolate}
+
+/* Амбилайт: размытый постер или живые кадры (canvas) вокруг экрана */
+.vm-ambient{position:absolute;inset:5% 3%;z-index:-1;pointer-events:none;opacity:0;filter:blur(58px) saturate(1.6);transform:scale(1.12);transition:opacity 1.4s var(--ease-out) .25s}
+.vm-ambient::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 28% 40%,rgba(var(--accent-rgb),.55),transparent 70%),radial-gradient(60% 70% at 76% 64%,rgba(var(--accent-3-rgb),.5),transparent 70%),radial-gradient(50% 60% at 60% 20%,rgba(var(--accent-2-rgb),.3),transparent 70%)}
+.vm-ambient__img,.vm-ambient__cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:24px}
+.vm-ambient__cv{opacity:0;transition:opacity 1.2s var(--ease-out)}
+.vm-ambient__cv.is-on{opacity:1}
+.vm-modal.is-open .vm-ambient{opacity:.58}
+
+/* Экран 16:9: чёрное поле, неформатное видео вписывается с полями (letterbox) */
+.vm-frame{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radius);background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 40px 120px rgba(0,0,0,.75),0 0 90px rgba(var(--accent-rgb),.14);transform:translateZ(0)}
+.vm-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.72;transform:scale(1.04);transition:opacity .9s var(--ease-out),transform 2.4s var(--ease-out),filter .6s}
+.vm-modal.is-open .vm-poster{transform:none}
+.vm.is-loaded .vm-poster{opacity:0}
+.vm.has-msg .vm-poster{opacity:.28;filter:blur(8px) saturate(.8)}
+.vm-player{position:absolute;inset:0}
+.vm-video,.vm-iframe{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;border:0}
+.vm-video{object-fit:contain;background:transparent;border-radius:inherit}
+.vm.is-loaded .vm-video{background:#000}
+.vm-video:focus{outline:none}
+.vm-video:focus-visible{outline:2px solid rgba(var(--accent-rgb),.85);outline-offset:-2px}
+.vm-iframe{background:#000;opacity:0;transition:opacity .7s var(--ease-out)}
+.vm.is-loaded .vm-iframe{opacity:1}
+
+/* Загрузка */
+.vm-loader{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;transition:opacity .4s var(--ease-out)}
+.vm-loader span{width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.14);border-top-color:var(--accent);border-right-color:var(--accent-2);animation:nh-spin .9s linear infinite;filter:drop-shadow(0 0 12px rgba(var(--accent-rgb),.5))}
+.vm.is-loaded .vm-loader,.vm.has-msg .vm-loader{opacity:0}
+.vm.is-loaded.is-buffering .vm-loader{opacity:1}
+.vm.is-loaded:not(.is-buffering) .vm-loader span{animation-play-state:paused}
+
+/* Шторки-кашет: раскрываются от центра при открытии, по кромке пробегает свет */
+.vm-curtain{position:absolute;left:0;right:0;z-index:5;height:50.5%;background:#000;pointer-events:none;transform:scaleY(1);transition:transform .95s var(--ease-in-out) .08s}
+.vm-curtain--top{top:0;transform-origin:50% 0}
+.vm-curtain--bottom{bottom:0;transform-origin:50% 100%}
+.vm-curtain::after{content:"";position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,rgba(var(--accent-rgb),.95),rgba(var(--accent-2-rgb),.9),transparent);box-shadow:0 0 22px rgba(var(--accent-rgb),.85)}
+.vm-curtain--top::after{bottom:0}
+.vm-curtain--bottom::after{top:0}
+.vm-modal.is-open .vm-curtain{transform:scaleY(0)}
+
+/* Большая кнопка, если браузер не дал запустить видео автоматически */
+.vm-resume{position:absolute;z-index:4;inset:0;margin:auto;display:grid;place-items:center;width:clamp(72px,9vw,104px);height:clamp(72px,9vw,104px);border-radius:50%;background:var(--grad-horizon);color:var(--on-accent);box-shadow:0 18px 50px rgba(var(--accent-rgb),.45),0 0 0 8px rgba(255,255,255,.08);opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .35s var(--ease-out),transform .5s var(--ease-spring),visibility 0s .35s}
+.vm-resume svg{width:38%;height:38%;margin-left:6%}
+.vm-resume:hover{transform:scale(1.06)}
+.vm.needs-tap .vm-resume{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+
+/* Сообщение: ссылка не поддерживается или файл не загрузился */
+.vm-msg{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center;background:radial-gradient(70% 80% at 50% 40%,rgba(var(--accent-3-rgb),.18),transparent 70%),rgba(4,7,15,.62);animation:nh-fade-up .6s var(--ease-out) both}
+.vm-msg__icon{display:grid;place-items:center;width:64px;height:64px;margin-bottom:4px;border-radius:50%;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.32);color:var(--accent);font-size:28px;box-shadow:0 0 40px rgba(var(--accent-rgb),.25)}
+.vm-msg__title{font-family:var(--font-head);font-weight:700;font-size:clamp(1rem,2vw,1.3rem);line-height:1.3;color:var(--text)}
+.vm-msg__text{max-width:46ch;color:var(--text-2);font-size:var(--fs-small)}
+.vm-msg__btn{margin-top:8px}
+
+/* ---------- Подпись под плеером ---------- */
+.vm-caption{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 24px;padding-inline:4px;opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease-out) .3s,transform .8s var(--ease-out) .3s}
+.vm-modal.is-open .vm-caption{opacity:1;transform:none}
+.vm-caption__main{display:grid;gap:8px;min-width:0;flex:1 1 300px}
+.vm-title{font-size:clamp(1.05rem,1.9vw,1.5rem);line-height:1.25;color:var(--text)}
+.vm-text{max-width:70ch;color:var(--text-2);font-size:var(--fs-small)}
+.vm-provider{display:inline-flex;align-items:center;gap:8px;width:max-content;font-size:11px;font-weight:800;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--text-2)}
+.vm-provider i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(var(--accent-rgb),.8)}
+.vm-provider--rutube i{background:#1f9bff;box-shadow:0 0 10px rgba(31,155,255,.8)}
+.vm-provider--vk i{background:#2787f5;box-shadow:0 0 10px rgba(39,135,245,.8)}
+.vm-provider--youtube i{background:#ff3d3d;box-shadow:0 0 10px rgba(255,61,61,.8)}
+.vm-provider--dzen i{background:#f2f2f2;box-shadow:0 0 10px rgba(255,255,255,.7)}
+.vm-ext{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:42px;padding:0 16px;border-radius:var(--radius-pill);border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--text-2);font-size:var(--fs-small);font-weight:700;white-space:nowrap;transition:color .25s,border-color .25s,background-color .25s}
+.vm-ext .icon{transition:transform .35s var(--ease-out)}
+.vm-ext:hover{color:var(--text);border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.08)}
+.vm-ext:hover .icon{transform:translate(2px,-2px)}
+
+/* ---------- Уровни анимации ---------- */
+html.motion-soft .vm-curtain,html.motion-off .vm-curtain{display:none}
+html.motion-soft .nh-modal.vm-modal .nh-modal__panel,html.motion-off .nh-modal.vm-modal .nh-modal__panel{transform:none}
+html.motion-soft .vm-poster,html.motion-off .vm-poster{transform:none}
+
+/* ---------- Телефон: видео во всю ширину, по центру экрана ---------- */
+@media (max-width:600px){
+  .nh-modal.vm-modal{place-items:center;padding:0}
+  .nh-modal.vm-modal .nh-modal__panel{width:100%;padding-top:64px;border-radius:0;transform:translateY(18px) scale(.97)}
+  .nh-modal.vm-modal .nh-modal__close{top:6px;right:12px}
+  .vm-frame{border-radius:0;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+  .vm-video:focus-visible{outline-offset:-3px}
+  .vm-ambient{inset:0;opacity:0}
+  .vm-modal.is-open .vm-ambient{opacity:.42}
+  .vm-caption{padding:0 18px max(18px,env(safe-area-inset-bottom))}
+  .vm-ext{min-height:40px}
+  .vm-msg{gap:6px;padding:14px}
+  .vm-msg__icon{width:44px;height:44px;font-size:20px;margin-bottom:0}
+  .vm-msg__text{font-size:var(--fs-xs)}
+}
+/* Телефон горизонтально: максимум экрана под видео */
+@media (max-height:520px) and (orientation:landscape){
+  .nh-modal.vm-modal{padding:8px}
+  .nh-modal.vm-modal .nh-modal__panel{width:min(100%,calc((100vh - 16px) * 16 / 9));padding-top:0;transform:none}
+  .nh-modal.vm-modal .nh-modal__close{position:fixed;top:10px;right:10px;z-index:7;width:42px;height:42px}
+  .vm-caption{display:none}
+  .vm-frame{border-radius:12px}
+}
+@supports (height:100dvh){
+  @media (max-height:520px) and (orientation:landscape){
+    .nh-modal.vm-modal .nh-modal__panel{width:min(100%,calc((100dvh - 16px) * 16 / 9))}
+  }
+}

@@ -1,0 +1,129 @@
+/* =========================================================================
+   Новые Горизонты · секция «Как это работает» (steps) · владелец: steps
+   Десктоп: горный хребет с узлами-вершинами. < 960px: вертикальная тропа.
+   Состояния «до прорисовки» включаются только классом .is-live (ставит JS
+   при motion 'full'), поэтому без JS всё видно в финальном виде.
+   ========================================================================= */
+.nh-section--steps{isolation:isolate;overflow:hidden}
+@supports (overflow:clip){.nh-section--steps{overflow:clip}}
+
+/* ---------- Фон: изолинии топокарты и мягкое сияние ---------- */
+.steps-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;color:rgba(255,255,255,.065);
+  -webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 55%,#000 30%,transparent 82%);
+  mask-image:radial-gradient(ellipse 85% 75% at 50% 55%,#000 30%,transparent 82%)}
+.steps-bg::before{content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(50% 40% at 50% 72%,rgba(var(--accent-3-rgb),.10),transparent 70%),
+    radial-gradient(32% 32% at 88% 34%,rgba(var(--accent-2-rgb),.07),transparent 70%),
+    radial-gradient(32% 32% at 10% 42%,rgba(var(--accent-rgb),.07),transparent 70%)}
+.steps-topo{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.steps-topo path{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke}
+
+.steps-head{margin-bottom:clamp(40px,5vw,60px)}
+
+/* ---------- Трек: SVG-маршрут под списком шагов ---------- */
+.steps-track{--band:clamp(180px,15vw,220px);--node:64px;--steps-vertical:0;position:relative;max-width:calc(var(--n,4) * 330px);margin-inline:auto}
+.steps-svg{position:absolute;left:0;top:0;z-index:0;width:100%;height:100%;max-width:none;overflow:visible;pointer-events:none}
+.steps-stop-1{stop-color:var(--accent)}
+.steps-stop-2{stop-color:var(--accent-3)}
+.steps-stop-3{stop-color:var(--accent-2)}
+.steps-fill-1{stop-color:var(--accent);stop-opacity:.15}
+.steps-fill-2{stop-color:var(--accent-3);stop-opacity:0}
+.steps-area{stroke:none}
+.steps-rail{fill:none;stroke:rgba(255,255,255,.24);stroke-width:1.6;stroke-dasharray:.5 9;stroke-linecap:round}
+.steps-line,.steps-glow{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.steps-line{stroke-width:2.6}
+.steps-glow{stroke-width:7;opacity:.22}
+.steps-glow--wide{stroke-width:18;opacity:.07}
+.steps-scratch{fill:none;stroke:none}
+.steps-tip{transition:opacity .4s var(--ease-out)}
+.steps-tip.is-hidden{opacity:0}
+.steps-tip__halo{fill:rgba(var(--accent-rgb),.2)}
+.steps-tip__dot{fill:#fff;filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),.95))}
+html.motion-full .steps-tip__halo{animation:steps-breathe 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes steps-breathe{0%,100%{transform:scale(.8);opacity:.9}50%{transform:scale(1.25);opacity:.45}}
+
+/* ---------- Шаги ---------- */
+.steps-list{position:relative;z-index:1;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:clamp(14px,2vw,28px);margin:0;padding:0;list-style:none}
+.steps-item{--c:var(--accent);--top:calc((1 - var(--elev,0)) * (var(--band) - var(--node) - 24px) + 12px);position:relative;display:flex;flex-direction:column;min-width:0}
+.steps-peak{position:relative;flex:none;height:var(--band)}
+
+/* Узел-вершина с номером */
+.steps-node{position:absolute;left:50%;top:var(--top);z-index:2;display:grid;place-items:center;width:var(--node);height:var(--node);margin-left:calc(var(--node) / -2);border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.2),rgba(255,255,255,0) 52%),linear-gradient(160deg,var(--bg-3),var(--bg));
+  border:1.5px solid var(--c);color:#fff;
+  box-shadow:0 0 0 7px rgba(var(--accent-rgb),.09),0 0 36px rgba(var(--accent-rgb),.38),inset 0 0 16px rgba(var(--accent-rgb),.22);
+  transition:transform .8s var(--ease-spring),border-color .5s var(--ease-out),box-shadow .7s var(--ease-out),color .5s var(--ease-out)}
+.steps-node__num{position:relative;font-family:var(--font-head);font-weight:700;font-size:1.02rem;line-height:1;letter-spacing:-.01em}
+.steps-node__halo{position:absolute;inset:-2px;border-radius:50%;border:1.5px solid var(--c);opacity:0;pointer-events:none}
+.steps-track.is-live .steps-item.is-lit .steps-node__halo{animation:steps-ping 1.4s var(--ease-out) both}
+html.motion-full .steps-track.is-live .steps-item--summit.is-lit .steps-node__halo{animation:steps-ping 2.6s var(--ease-out) .3s infinite}
+@keyframes steps-ping{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
+
+/* Отвес от узла к карточке, как отметка высоты на профиле маршрута */
+.steps-drop{position:absolute;left:50%;top:calc(var(--top) + var(--node) + 6px);bottom:2px;width:1px;margin-left:-.5px;opacity:.55;
+  background:repeating-linear-gradient(180deg,var(--c) 0 4px,transparent 4px 9px);transform-origin:50% 0;transition:transform .9s var(--ease-out) .15s;
+  -webkit-mask-image:linear-gradient(180deg,#000 35%,transparent);mask-image:linear-gradient(180deg,#000 35%,transparent)}
+
+/* Флажок на вершине */
+.steps-flag{position:absolute;left:50%;top:calc(var(--top) - 28px);z-index:1;width:32px;height:32px;margin-left:-5px;color:var(--c);transform-origin:5px 30px;transition:transform .8s var(--ease-spring) .25s,opacity .4s var(--ease-out) .25s}
+.steps-flag .icon{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(var(--accent-2-rgb),.55))}
+html.motion-full .steps-item.is-lit .steps-flag .icon{animation:steps-wave 2.8s ease-in-out infinite;transform-origin:16% 92%}
+@keyframes steps-wave{0%,100%{transform:skewY(0)}50%{transform:skewY(-6deg)}}
+
+/* Карточка шага */
+.steps-reveal{flex:1;display:flex;min-width:0}
+.steps-card{position:relative;flex:1;display:flex;flex-direction:column;gap:14px;min-width:0;padding:26px 24px 28px;border-radius:var(--radius-lg);overflow:hidden;
+  background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 62%);border:1px solid var(--line);
+  box-shadow:0 24px 60px -36px rgba(0,0,0,.7);
+  transition:border-color .6s var(--ease-out),transform .6s var(--ease-out),box-shadow .6s var(--ease-out)}
+.steps-card::before{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--c),transparent);transition:opacity .7s var(--ease-out)}
+.steps-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 70% at 50% -18%,rgba(var(--accent-rgb),.1),transparent 62%);transition:opacity .7s var(--ease-out)}
+@media (hover:hover){.steps-card:hover{transform:translateY(-4px);border-color:var(--line-2);box-shadow:0 34px 70px -36px rgba(0,0,0,.85)}}
+.steps-ghost{position:absolute;right:14px;top:2px;font-family:var(--font-head);font-weight:800;font-size:clamp(64px,6vw,88px);line-height:1;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.09);pointer-events:none;user-select:none}
+.steps-card__head{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.steps-badge{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:16px;font-size:24px;color:var(--c);
+  background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.26);transition:box-shadow .7s var(--ease-out),transform .7s var(--ease-spring)}
+.steps-card__title{position:relative;font-size:var(--fs-h3);line-height:1.25;letter-spacing:-.01em}
+.steps-card__text{position:relative;color:var(--text-2);font-size:.97rem;line-height:1.6}
+
+/* Цвет по маршруту (лёд → сияние → закат), где браузер умеет color-mix */
+@supports (color:color-mix(in srgb,red 50%,blue)){
+  .steps-node{box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 11%,transparent),0 0 36px color-mix(in srgb,var(--c) 42%,transparent),inset 0 0 16px color-mix(in srgb,var(--c) 24%,transparent)}
+  .steps-badge{background:color-mix(in srgb,var(--c) 11%,transparent);border-color:color-mix(in srgb,var(--c) 30%,transparent)}
+  .steps-card::after{background:radial-gradient(120% 70% at 50% -18%,color-mix(in srgb,var(--c) 13%,transparent),transparent 62%)}
+  .steps-item.is-lit .steps-badge{box-shadow:0 0 26px -6px color-mix(in srgb,var(--c) 70%,transparent)}
+  .steps-ghost{-webkit-text-stroke-color:color-mix(in srgb,var(--c) 16%,transparent)}
+}
+
+/* ---------- Состояния «линия ещё не дошла» (только при прокрутке с анимацией) ---------- */
+.steps-track.is-live .steps-item:not(.is-lit) .steps-node{transform:scale(.8);border-color:var(--line-2);color:var(--muted);box-shadow:0 0 0 0 transparent,0 0 0 transparent,inset 0 0 0 transparent}
+.steps-track.is-live .steps-item:not(.is-lit) .steps-drop{transform:scaleY(0);transition-delay:0s}
+.steps-track.is-live .steps-item:not(.is-lit) .steps-flag{transform:scale(0) rotate(-25deg);opacity:0;transition-delay:0s}
+.steps-track.is-live .steps-item:not(.is-lit) .steps-card::before,
+.steps-track.is-live .steps-item:not(.is-lit) .steps-card::after{opacity:0}
+.steps-track.is-live .steps-item:not(.is-lit) .steps-badge{transform:scale(.92)}
+
+/* ---------- Вертикальная тропа: планшеты и телефоны, а также больше 6 шагов ---------- */
+@media (max-width:959px){
+  .steps-track{--steps-vertical:1;--node:52px;max-width:620px}
+  .steps-list{grid-template-columns:minmax(0,1fr);gap:18px}
+  .steps-item{display:grid;grid-template-columns:var(--node) minmax(0,1fr);column-gap:16px;align-items:start}
+  .steps-peak{height:auto;align-self:stretch}
+  .steps-node{position:relative;left:auto;top:auto;margin:16px 0 0}
+  .steps-drop,.steps-flag{display:none}
+  .steps-card{gap:12px;padding:20px 20px 22px;border-radius:22px}
+  .steps-card__head{flex-direction:row;align-items:center;gap:14px;padding-right:44px}
+  .steps-badge{width:46px;height:46px;border-radius:14px;font-size:21px}
+  .steps-ghost{top:auto;bottom:-6px;right:10px;font-size:62px}
+  .steps-card__title{font-size:1.1rem}
+  .steps-card__text{font-size:.95rem}
+}
+.steps-track--stack{--steps-vertical:1;--node:52px;max-width:680px}
+.steps-track--stack .steps-list{grid-template-columns:minmax(0,1fr);gap:18px}
+.steps-track--stack .steps-item{display:grid;grid-template-columns:var(--node) minmax(0,1fr);column-gap:16px;align-items:start}
+.steps-track--stack .steps-peak{height:auto;align-self:stretch}
+.steps-track--stack .steps-node{position:relative;left:auto;top:auto;margin:16px 0 0}
+.steps-track--stack .steps-drop,.steps-track--stack .steps-flag{display:none}
+.steps-track--stack .steps-card__head{flex-direction:row;align-items:center;gap:14px;padding-right:44px}
+.steps-track--stack .steps-ghost{top:auto;bottom:-6px;right:10px;font-size:62px}

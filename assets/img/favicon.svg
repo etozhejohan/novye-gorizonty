@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Новые Горизонты" viewBox="0 0 48 48" width="48" height="48">
+<defs>
+<linearGradient id="nh-g" x1="6" y1="10" x2="42" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#38e1ff"/><stop offset=".5" stop-color="#9b7bff"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
+<linearGradient id="nh-bg" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0f1a30"/><stop offset=".62" stop-color="#0a1222"/><stop offset="1" stop-color="#050912"/></linearGradient>
+<radialGradient id="nh-glow" cx="24" cy="26" r="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9b7bff" stop-opacity=".5"/><stop offset=".55" stop-color="#38e1ff" stop-opacity=".12"/><stop offset="1" stop-color="#38e1ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="nh-warm" cx="38" cy="40" r="18" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".2"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="48" height="48" rx="11" fill="url(#nh-bg)"/>
+<rect width="48" height="48" rx="11" fill="url(#nh-glow)"/>
+<rect width="48" height="48" rx="11" fill="url(#nh-warm)"/>
+<rect x=".5" y=".5" width="47" height="47" rx="10.5" fill="none" stroke="#fff" stroke-opacity=".1"/>
+<g transform="translate(24 25) scale(0.84) translate(-24 -23.5)"><g fill="none" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 26a17 17 0 0 1 34 0" stroke="url(#nh-g)"/><path d="M2.5 26h43" stroke="url(#nh-g)"/><path d="M7 26l8.5-9.5 5 5 7.5-9.5 13 14" stroke="#eef4ff"/><path d="M12 32h24" stroke="url(#nh-g)" opacity=".7"/></g></g>
+</svg>

@@ -1,0 +1,349 @@
+/* =========================================================================
+   Новые Горизонты · «Афиша» (tours) · владелец: tours
+   Билет = два куска (корешок + тело). Вырезы на линии отрыва сделаны
+   масками (radial-gradient), обводка выреза нарисована фоном, тень билета
+   это drop-shadow, поэтому она повторяет форму с вырезами.
+   Раскладка билета зависит от ширины его контейнера (container queries):
+   широкий билет с корешком слева, узкий с корешком сверху.
+   ========================================================================= */
+
+@property --tours-fl{syntax:'<length>';inherits:true;initial-value:0px}
+@property --tours-fr{syntax:'<length>';inherits:true;initial-value:0px}
+
+.nh-section--tours{isolation:isolate;overflow-x:clip}
+.nh-section--tours::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(48% 38% at 4% 8%,rgba(var(--accent-rgb),.09),transparent 70%),
+    radial-gradient(40% 34% at 96% 56%,rgba(var(--accent-3-rgb),.07),transparent 70%),
+    linear-gradient(180deg,transparent,rgba(255,255,255,.016) 22%,rgba(255,255,255,.016) 78%,transparent);
+}
+
+/* Сезонные акценты: цвета темы, а не фиксированные */
+.nh-section--tours [data-season]{--t-acc:var(--accent);--t-acc-rgb:var(--accent-rgb)}
+.nh-section--tours [data-season="summer"]{--t-acc:var(--accent-2);--t-acc-rgb:var(--accent-2-rgb)}
+.nh-section--tours [data-season="all"]{--t-acc:var(--accent-3);--t-acc-rgb:var(--accent-3-rgb)}
+
+/* ---------- Заголовок ---------- */
+.tours-head{margin-bottom:clamp(36px,5vw,60px)}
+.tours-head__main{display:grid;gap:18px;justify-items:start}
+.tours-head__lead{max-width:44ch}
+@media (min-width:861px){.tours-head__lead{justify-self:end}}
+
+/* ---------- Билет: общая геометрия ---------- */
+.tours-feature,.tours-slot{container:tc/inline-size}
+.tours-ticket{
+  --r:12px;--rad:22px;--stub-w:116px;
+  position:relative;display:grid;grid-template-columns:var(--stub-w) minmax(0,1fr);
+  color:var(--text);
+  filter:drop-shadow(0 16px 24px rgba(0,0,0,.32)) drop-shadow(0 2px 3px rgba(0,0,0,.28));
+  transition:filter .5s var(--ease-out);
+}
+@media (hover:hover){
+  .tours-ticket:hover{filter:drop-shadow(0 24px 34px rgba(0,0,0,.42)) drop-shadow(0 0 24px rgba(var(--t-acc-rgb),.16))}
+}
+
+/* Корешок */
+.tours-stub{
+  --ring:rgba(var(--t-acc-rgb),.42);
+  --cut:radial-gradient(circle at 100% 0,#0000 var(--r),#000 calc(var(--r) + .6px)) 0 0/100% 51% no-repeat,radial-gradient(circle at 100% 100%,#0000 var(--r),#000 calc(var(--r) + .6px)) 0 100%/100% 51% no-repeat;
+  container-type:inline-size;
+  position:relative;display:flex;flex-direction:column;gap:14px;min-width:0;
+  padding:22px 14px 18px 20px;
+  border-radius:var(--rad) 0 0 var(--rad);
+  background:
+    radial-gradient(circle at 100% 0,#0000 var(--r),var(--ring) calc(var(--r) + .7px),#0000 calc(var(--r) + 1.8px)),
+    radial-gradient(circle at 100% 100%,#0000 var(--r),var(--ring) calc(var(--r) + .7px),#0000 calc(var(--r) + 1.8px)),
+    radial-gradient(140% 70% at 0 0,rgba(var(--t-acc-rgb),.30),transparent 70%),
+    linear-gradient(175deg,rgba(var(--t-acc-rgb),.16),rgba(var(--t-acc-rgb),.05) 75%),
+    var(--surface-solid);
+  box-shadow:inset 1px 0 0 rgba(var(--t-acc-rgb),.3),inset 0 1px 0 rgba(var(--t-acc-rgb),.36),inset 0 -1px 0 rgba(var(--t-acc-rgb),.2);
+  -webkit-mask:var(--cut);mask:var(--cut);
+  transform-origin:100% 100%;
+  transition:transform .6s var(--ease-spring);
+}
+.tours-stub__tag{align-self:flex-start;max-width:100%;padding:5px 10px;border-radius:var(--radius-pill);background:rgba(var(--t-acc-rgb),.18);border:1px solid rgba(var(--t-acc-rgb),.42);font-size:.64rem;font-weight:800;letter-spacing:.13em;line-height:1.25;text-transform:uppercase;color:var(--text)}
+.tours-stub__date{margin:0}
+.tours-stub__vis{display:grid;gap:8px}
+.tours-stub__day{
+  display:block;font-family:var(--font-head);font-weight:800;line-height:.92;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;
+  font-size:clamp(1.35rem,calc(100cqi / (var(--chars,2) * .74)),3.3rem);
+  background:linear-gradient(180deg,#fff 25%,var(--t-acc));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+.tours-stub__cal{display:grid;gap:1px}
+.tours-stub__mon{font-weight:800;font-size:.92rem;line-height:1.25;color:var(--text)}
+.tours-stub__wd{font-size:.78rem;font-weight:600;line-height:1.3;color:var(--text-2)}
+.tours-stub__yr{margin-top:3px;font-family:var(--font-head);font-size:.68rem;font-weight:700;letter-spacing:.12em;color:var(--t-acc)}
+.tours-stub__tba{display:grid;gap:8px;font-weight:750;font-size:.9rem;line-height:1.3;color:var(--text)}
+.tours-stub__tba .icon{font-size:30px;color:var(--t-acc)}
+.tours-barcode{display:block;margin-top:auto;width:100%;max-width:120px;height:28px;fill:currentColor;color:rgba(255,255,255,.24)}
+
+/* Тело */
+.tours-body{
+  --ring:rgba(255,255,255,.17);
+  --cut:radial-gradient(circle at 0 0,#0000 var(--r),#000 calc(var(--r) + .6px)) 0 0/100% 51% no-repeat,radial-gradient(circle at 0 100%,#0000 var(--r),#000 calc(var(--r) + .6px)) 0 100%/100% 51% no-repeat;
+  position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;
+  padding:20px 22px;
+  border-radius:0 var(--rad) var(--rad) 0;
+  background:
+    radial-gradient(circle at 0 0,#0000 var(--r),var(--ring) calc(var(--r) + .7px),#0000 calc(var(--r) + 1.8px)),
+    radial-gradient(circle at 0 100%,#0000 var(--r),var(--ring) calc(var(--r) + .7px),#0000 calc(var(--r) + 1.8px)),
+    radial-gradient(90% 60% at 100% 0,rgba(var(--t-acc-rgb),.07),transparent 70%),
+    linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.022) 60%),
+    var(--surface-solid);
+  box-shadow:inset -1px 0 0 var(--line-2),inset 0 1px 0 var(--line-2),inset 0 -1px 0 var(--line);
+  -webkit-mask:var(--cut);mask:var(--cut);
+}
+/* перфорация по линии отрыва */
+.tours-body::after{
+  content:"";position:absolute;z-index:2;left:0;top:calc(var(--r) + 7px);bottom:calc(var(--r) + 7px);width:3px;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.36) 0 1.1px,transparent 1.7px) 50% 0/3px 9px repeat-y;
+}
+/* корешок «надрывается» при наведении */
+@media (hover:hover){
+  html.motion-full .tours-ticket:hover>.tours-stub{transform:translate(-3px,1px) rotate(-2deg)}
+}
+
+/* Содержимое тела */
+.tours-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tours-top:empty{display:none}
+.tours-rel{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 9px;border-radius:var(--radius-pill);background:rgba(var(--t-acc-rgb),.12);border:1px solid rgba(var(--t-acc-rgb),.32);font-size:.78rem;font-weight:750;line-height:1.2;white-space:nowrap;color:var(--text)}
+.tours-rel .icon{font-size:.95rem;color:var(--t-acc)}
+.tours-rel.is-hot{background:rgba(var(--accent-2-rgb),.15);border-color:rgba(var(--accent-2-rgb),.45)}
+.tours-rel.is-hot .icon{color:var(--accent-2)}
+.tours-rel.is-past{background:var(--surface-2);border-color:var(--line-2);color:var(--text-2)}
+.tours-rel.is-past .icon{color:var(--text-2)}
+.tours-spots{display:inline-flex;align-items:center;gap:8px;padding:5px 11px 5px 10px;border-radius:var(--radius-pill);background:rgba(var(--accent-2-rgb),.1);border:1px solid rgba(var(--accent-2-rgb),.38);font-size:.78rem;font-weight:750;line-height:1.2;white-space:nowrap;color:var(--text)}
+.tours-spots i{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 10px rgba(var(--accent-2-rgb),.8)}
+.tours-spots i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent-2);animation:tours-ping 1.8s var(--ease-out) infinite}
+@keyframes tours-ping{0%{transform:scale(1);opacity:.75}80%,100%{transform:scale(3.2);opacity:0}}
+
+.tours-title{font-size:1.06rem;font-weight:700;line-height:1.32;letter-spacing:-.01em}
+.tours-title--xl{font-size:clamp(1.35rem,2.3vw,2rem);line-height:1.18;letter-spacing:-.02em}
+.tours-meta{display:grid;gap:7px;list-style:none;margin:0;padding:0;font-size:.9rem;color:var(--text-2)}
+.tours-meta li{display:flex;align-items:flex-start;gap:9px;line-height:1.4}
+.tours-meta .icon{flex:none;margin-top:.12em;font-size:1rem;color:var(--t-acc)}
+.tours-inc{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.tours-inc li{padding:4px 10px;border-radius:var(--radius-pill);background:rgba(255,255,255,.045);border:1px solid var(--line);font-size:.76rem;font-weight:650;line-height:1.35;color:var(--text-2)}
+.tours-note{display:flex;align-items:flex-start;gap:8px;font-size:.86rem;line-height:1.45;color:var(--text-2)}
+.tours-note .icon{flex:none;margin-top:.15em;color:var(--accent-2)}
+
+.tours-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 14px;margin-top:auto;padding-top:14px;border-top:1px dashed var(--line-2)}
+.tours-price{display:grid;gap:3px;margin:0}
+.tours-price__val{font-family:var(--font-head);font-weight:700;font-size:1.28rem;line-height:1.1;letter-spacing:-.015em;white-space:nowrap}
+.tours-price__note{font-size:.76rem;font-weight:600;color:var(--muted)}
+.tours-price--ask{max-width:22ch;font-size:.88rem;font-weight:700;line-height:1.35;color:var(--text-2)}
+.tours-cta{display:flex;flex-wrap:wrap;gap:8px}
+.tours-cta .btn--sm{min-height:42px}
+.tours-cta--pay{flex:1 1 auto;justify-content:flex-end}
+.tours-cta--pay .btn{flex:1 1 auto}
+.tours-cta--pay .btn--sm{padding-inline:16px}
+.tours-ask{flex:1 1 100%;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:-2px;font-size:.86rem;font-weight:650;color:var(--text-2);transition:color .25s}
+.tours-ask .icon{color:var(--t-acc)}
+.tours-ask span{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s var(--ease-out)}
+.tours-ask:hover{color:var(--text)}
+.tours-ask:hover span{background-size:100% 1px}
+
+/* ---------- Крупный билет ближайшего выезда ---------- */
+.tours-feature{margin-bottom:clamp(56px,8vw,104px)}
+.tours-ticket--feature{--r:16px;--rad:30px;--stub-w:clamp(150px,16%,206px);filter:drop-shadow(0 30px 50px rgba(0,0,0,.42)) drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+@media (hover:hover){
+  .tours-ticket--feature:hover{filter:drop-shadow(0 34px 60px rgba(0,0,0,.5)) drop-shadow(0 0 40px rgba(var(--t-acc-rgb),.14))}
+  html.motion-full .tours-ticket--feature:hover>.tours-stub{transform:translate(-3px,1px) rotate(-1.2deg)}
+}
+.tours-ticket--feature .tours-stub{padding:28px 18px 24px 26px;gap:18px}
+.tours-ticket--feature .tours-stub__day{font-size:clamp(2.2rem,calc(100cqi / (var(--chars,2) * .72)),5.6rem)}
+.tours-ticket--feature .tours-stub__mon{font-size:1.06rem}
+.tours-ticket--feature .tours-stub__wd{font-size:.86rem}
+.tours-ticket--feature .tours-body{padding:0}
+.tours-fgrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);min-height:100%}
+.tours-finfo{display:flex;flex-direction:column;gap:15px;min-width:0;padding:clamp(24px,3vw,36px) clamp(22px,2.6vw,34px)}
+.tours-ticket--feature .tours-meta{font-size:.95rem}
+.tours-ticket--feature .tours-inc li{font-size:.8rem}
+.tours-ticket--feature .tours-foot{padding-top:18px}
+.tours-ticket--feature .tours-price__val{font-size:clamp(1.4rem,2vw,1.8rem)}
+
+/* Визуальная часть: фото выезда + отсчёт */
+.tours-visual{position:relative;isolation:isolate;overflow:hidden;min-height:380px;margin:12px 12px 12px 0;border-radius:calc(var(--rad) - 12px);background:var(--bg-3)}
+.tours-visual__media{position:absolute;inset:0;z-index:-2}
+.tours-visual__media img,.tours-visual__media video{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 1.4s var(--ease-out)}
+@media (hover:hover){html.motion-full .tours-ticket--feature:hover .tours-visual__media img{transform:scale(1.09)}}
+.tours-visual::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(var(--bg-rgb),.12) 0%,rgba(var(--bg-rgb),0) 30%,rgba(var(--bg-rgb),.55) 62%,rgba(var(--bg-rgb),.9) 100%)}
+.tours-visual--art{background:radial-gradient(70% 60% at 30% 20%,rgba(var(--t-acc-rgb),.35),transparent 70%),radial-gradient(60% 60% at 90% 90%,rgba(var(--accent-3-rgb),.3),transparent 70%),var(--bg-3)}
+.tours-visual__art{position:absolute;inset:0;z-index:-2;display:grid;place-items:center;padding-bottom:22%;font-size:clamp(90px,12vw,150px);color:rgba(var(--t-acc-rgb),.55)}
+.tours-visual__art .icon{filter:drop-shadow(0 0 30px rgba(var(--t-acc-rgb),.6))}
+.tours-season{position:absolute;z-index:2;top:12px;right:12px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:var(--radius-pill);background:rgba(var(--bg-rgb),.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:.75rem;font-weight:750;color:var(--text)}
+.tours-season .icon{color:var(--t-acc)}
+
+/* Отсчёт */
+.tours-cd{position:absolute;z-index:2;left:14px;right:14px;bottom:14px;padding:16px 16px 14px;border-radius:20px;background:rgba(var(--bg-rgb),.5);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px rgba(0,0,0,.35);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
+.tours-cd__title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 12px;font-size:.7rem;font-weight:800;letter-spacing:var(--tracking-caps);line-height:1.3;text-transform:uppercase;color:var(--text)}
+.tours-cd__when{margin-left:auto;font-weight:650;letter-spacing:.02em;text-transform:none;font-size:.78rem;color:var(--text-2)}
+.tours-cd__pulse{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:var(--t-acc);box-shadow:0 0 10px var(--t-acc)}
+.tours-cd__pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--t-acc);animation:tours-ping 1.6s var(--ease-out) infinite}
+.tours-cd__row{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}
+.tours-cd__unit{flex:1 1 0;display:grid;justify-items:center;gap:7px;min-width:0}
+.tours-cd__sep{flex:none;padding-top:calc(var(--fh,64px) * .22);font-family:var(--font-head);font-weight:700;font-size:calc(var(--fh,64px) * .4);line-height:1;color:rgba(var(--t-acc-rgb),.75);animation:tours-blink 1s steps(1,end) infinite}
+@keyframes tours-blink{50%{opacity:.25}}
+.tours-cd__lbl{font-size:.72rem;font-weight:650;line-height:1.2;color:var(--text-2);white-space:nowrap}
+.tours-cd.is-done .tours-cd__sep{animation:none}
+
+/* Перекидные цифры: 4 половинки (верх/низ, падающий верх, падающий низ) */
+.tours-flip{--fh:64px;position:relative;display:block;width:100%;max-width:92px;height:var(--fh);perspective:320px;font-family:var(--font-head);font-weight:800;font-size:calc(var(--fh) * .5);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff;text-shadow:0 0 18px rgba(var(--t-acc-rgb),.55)}
+.tf{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07)),var(--surface-solid);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.tf>span{position:absolute;left:0;right:0;height:200%;display:grid;place-items:center}
+.tf--top,.tf--ftop{top:0;border-radius:12px 12px 0 0;transform-origin:50% 100%;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.tf--bot,.tf--fbot{bottom:0;border-radius:0 0 12px 12px;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03)),var(--surface-solid);box-shadow:inset 0 -1px 0 rgba(0,0,0,.4)}
+.tf--top>span,.tf--ftop>span{top:0}
+.tf--bot>span,.tf--fbot>span{bottom:0}
+.tf--ftop,.tf--fbot{z-index:2}
+.tf--fbot{transform:rotateX(90deg)}
+.tours-flip::after{content:"";position:absolute;z-index:3;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(0,0,0,.55);box-shadow:0 1px 0 rgba(255,255,255,.05)}
+.tours-flip::before{content:"";position:absolute;z-index:-1;inset:-1px;border-radius:13px;background:linear-gradient(180deg,rgba(var(--t-acc-rgb),.5),rgba(var(--t-acc-rgb),.05));opacity:.6}
+
+/* Состояния без отсчёта (выезд сегодня, уже идёт, без даты) */
+.tours-cd--state{display:flex;align-items:center;gap:14px}
+.tours-cd__icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:rgba(var(--t-acc-rgb),.16);border:1px solid rgba(var(--t-acc-rgb),.4);font-size:22px;color:var(--t-acc)}
+.tours-cd__state{display:grid;gap:2px;margin:0;line-height:1.3}
+.tours-cd__state b{font-family:var(--font-head);font-weight:700;font-size:1.05rem}
+.tours-cd__state span{font-size:.85rem;color:var(--text-2)}
+
+/* ---------- Лента-таймлайн ---------- */
+.tours-tl{position:relative}
+.tours-tl__bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-bottom:8px}
+.tours-tl__title{display:inline-flex;align-items:center;gap:12px;font-size:clamp(1.08rem,1.5vw,1.3rem)}
+.tours-tl__count{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 9px;border-radius:var(--radius-pill);background:var(--surface-2);border:1px solid var(--line-2);font-size:.8rem;font-weight:700;letter-spacing:0;color:var(--text-2)}
+.tours-months{display:flex;flex-wrap:wrap;gap:8px}
+.tours-month{min-height:40px;padding:0 16px;border-radius:var(--radius-pill);border:1px solid var(--line-2);background:var(--surface);font-size:.86rem;font-weight:700;color:var(--text-2);transition:color .3s,background-color .3s,border-color .3s,box-shadow .3s}
+.tours-month:hover{color:var(--text);border-color:rgba(var(--accent-rgb),.45)}
+.tours-month.is-active{color:var(--text);background:rgba(var(--accent-rgb),.14);border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 20px rgba(var(--accent-rgb),.16)}
+.tours-nav{display:flex;gap:10px;margin-left:auto}
+.tours-nav__btn{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface-2);font-size:20px;color:var(--text);transition:transform .45s var(--ease-spring),background-color .25s,border-color .25s,opacity .25s}
+.tours-nav__btn:hover:not(:disabled){background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.55)}
+.tours-nav__btn:active:not(:disabled){transform:scale(.9)}
+.tours-nav__btn:disabled{opacity:.3;cursor:default}
+.tours-tl:not(.is-scrollable) .tours-nav,.tours-tl:not(.is-scrollable) .tours-progress{display:none}
+@media (hover:none),(pointer:coarse),(max-width:760px){.tours-nav{display:none}}
+
+.tours-track{
+  --tl-pad:max(var(--gutter),calc((100% - var(--container)) / 2));
+  --tours-fl:0px;--tours-fr:64px;
+  position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;
+  margin-bottom:-30px;outline:none;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 var(--tours-fl),#000 calc(100% - var(--tours-fr)),transparent);
+  mask:linear-gradient(90deg,transparent,#000 var(--tours-fl),#000 calc(100% - var(--tours-fr)),transparent);
+  transition:--tours-fl .35s var(--ease-out),--tours-fr .35s var(--ease-out);
+}
+.tours-track::-webkit-scrollbar{display:none}
+.tours-track:focus-visible .tours-list{outline:2px solid var(--accent);outline-offset:-6px;border-radius:18px}
+.tours-tl:not(.at-start) .tours-track{--tours-fl:64px}
+.tours-tl.at-end .tours-track{--tours-fr:0px}
+.tours-tl:not(.is-scrollable) .tours-track{--tours-fr:0px}
+@media (hover:hover) and (pointer:fine){.tours-tl.is-scrollable .tours-track{cursor:grab}}
+.tours-tl.is-dragging .tours-track{cursor:grabbing}
+.tours-tl.is-dragging .tours-list{pointer-events:none;-webkit-user-select:none;user-select:none}
+@media (pointer:coarse){
+  .tours-track{scroll-snap-type:x mandatory;scroll-padding-inline:var(--tl-pad)}
+  .tours-slot{scroll-snap-align:start}
+}
+
+.tours-tl ol.tours-list{ /* выше специфичность, чем ol[class]{padding:0} из base.css */
+  --tl-gap:clamp(16px,2vw,26px);
+  position:relative;display:flex;align-items:stretch;gap:var(--tl-gap);width:max-content;
+  margin:0;padding:6px var(--tl-pad) 44px;list-style:none;
+}
+/* линия времени */
+.tours-list::before{content:"";position:absolute;left:0;right:0;top:26px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18) var(--tl-pad),rgba(255,255,255,.18) calc(100% - var(--tl-pad)),transparent)}
+
+.tours-slot{flex:none;display:flex;flex-direction:column;width:clamp(290px,84vw,360px)}
+@media (min-width:980px){.tours-slot{width:clamp(450px,35vw,480px)}}
+.tours-node{position:relative;display:flex;align-items:center;gap:12px;height:40px;margin-bottom:14px;padding-left:24px}
+.tours-node__dot{position:relative;flex:none;width:11px;height:11px;border-radius:50%;background:var(--t-acc);box-shadow:0 0 0 4px rgba(var(--t-acc-rgb),.16),0 0 14px rgba(var(--t-acc-rgb),.8)}
+.tours-node__dot::after{content:"";position:absolute;left:50%;top:calc(100% + 5px);width:1px;height:22px;transform:translateX(-50%);background:linear-gradient(rgba(var(--t-acc-rgb),.7),transparent)}
+.tours-node__label{padding:4px 12px;border-radius:var(--radius-pill);background:var(--bg-2);border:1px solid var(--line-2);font-size:.68rem;font-weight:800;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;white-space:nowrap;color:var(--text)}
+.tours-slot>.tours-ticket{flex:1 1 auto}
+.tours-slot.is-past .tours-ticket{opacity:.62;filter:grayscale(.65) drop-shadow(0 12px 18px rgba(0,0,0,.3))}
+.tours-slot.is-past .tours-node__dot{background:var(--muted);box-shadow:none}
+
+.tours-progress{position:relative;height:3px;margin-top:24px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.tours-progress i{position:absolute;left:0;top:0;bottom:0;width:30%;border-radius:inherit;background:var(--grad-horizon);will-change:transform}
+
+/* ---------- Узкий билет: корешок сверху ---------- */
+@container tc (max-width:440px){
+  .tours-ticket{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .tours-stub{
+    --cut:radial-gradient(circle at 0 100%,#0000 var(--r),#000 calc(var(--r) + .6px)) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 100%,#0000 var(--r),#000 calc(var(--r) + .6px)) 100% 0/51% 100% no-repeat;
+    flex-direction:row;align-items:center;gap:14px;padding:18px 20px 16px;
+    border-radius:var(--rad) var(--rad) 0 0;
+    background:
+      radial-gradient(circle at 0 100%,#0000 var(--r),var(--ring) calc(var(--r) + .7px),#0000 calc(var(--r) + 1.8px)),
+      radial-gradient(circle at 100% 100%,#0000 var(--r),var(--ring) calc(var(--r) + .7px),#0000 calc(var(--r) + 1.8px)),
+      radial-gradient(90% 140% at 0 0,rgba(var(--t-acc-rgb),.30),transparent 70%),
+      linear-gradient(175deg,rgba(var(--t-acc-rgb),.16),rgba(var(--t-acc-rgb),.05) 75%),
+      var(--surface-solid);
+    box-shadow:inset 1px 0 0 rgba(var(--t-acc-rgb),.3),inset -1px 0 0 rgba(var(--t-acc-rgb),.3),inset 0 1px 0 rgba(var(--t-acc-rgb),.36);
+    transform-origin:0 100%;
+  }
+  .tours-stub__vis{grid-auto-flow:column;align-items:center;justify-content:start;gap:12px}
+  .tours-stub__day,.tours-ticket--feature .tours-stub__day{font-size:clamp(2rem,11cqi,2.8rem)}
+  .tours-stub__tag{order:3;margin-left:auto;align-self:center;letter-spacing:.08em;text-align:center}
+  .tours-barcode{order:2;margin:0 0 0 auto;width:64px;flex:none}
+  .tours-stub__tag~.tours-barcode{display:none}
+  .tours-body{
+    --cut:radial-gradient(circle at 0 0,#0000 var(--r),#000 calc(var(--r) + .6px)) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 0,#0000 var(--r),#000 calc(var(--r) + .6px)) 100% 0/51% 100% no-repeat;
+    padding:20px 18px 18px;
+    border-radius:0 0 var(--rad) var(--rad);
+    background:
+      radial-gradient(circle at 0 0,#0000 var(--r),var(--ring) calc(var(--r) + .7px),#0000 calc(var(--r) + 1.8px)),
+      radial-gradient(circle at 100% 0,#0000 var(--r),var(--ring) calc(var(--r) + .7px),#0000 calc(var(--r) + 1.8px)),
+      radial-gradient(90% 60% at 100% 0,rgba(var(--t-acc-rgb),.07),transparent 70%),
+      linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.022) 60%),
+      var(--surface-solid);
+    box-shadow:inset 1px 0 0 var(--line-2),inset -1px 0 0 var(--line-2),inset 0 -1px 0 var(--line);
+  }
+  .tours-body::after{left:calc(var(--r) + 7px);right:calc(var(--r) + 7px);top:0;bottom:auto;width:auto;height:3px;background-position:0 50%;background-size:9px 3px;background-repeat:repeat-x}
+  .tours-ticket--feature .tours-stub{padding:18px 20px 16px}
+  .tours-ticket--feature .tours-body{padding:0}
+  .tours-foot .tours-cta,.tours-foot .tours-cta .btn{flex:1 1 auto}
+  .tours-ask{justify-content:center}
+  @media (hover:hover){
+    html.motion-full .tours-ticket:hover>.tours-stub,html.motion-full .tours-ticket--feature:hover>.tours-stub{transform:translateY(-2px) rotate(-1deg)}
+  }
+}
+/* Средняя ширина крупного билета: фото с отсчётом над описанием */
+@container tc (max-width:980px){
+  .tours-fgrid{grid-template-columns:minmax(0,1fr)}
+  .tours-visual{order:-1;min-height:clamp(260px,52cqi,360px);margin:12px 12px 0}
+}
+@container tc (max-width:440px){
+  .tours-visual{min-height:300px;margin:10px 10px 0;border-radius:18px}
+  .tours-finfo{padding:20px 18px 20px}
+  .tours-cd{left:10px;right:10px;bottom:10px;padding:13px 12px 12px;border-radius:16px}
+  .tours-flip{--fh:52px}
+  .tours-cd__sep{--fh:52px}
+  .tours-cd__when{margin-left:0;width:100%}
+}
+
+/* ---------- Пустое состояние ---------- */
+.tours-empty{display:grid;justify-items:center;gap:14px;text-align:center;padding:clamp(40px,6vw,72px) 24px;border-radius:var(--radius-lg);border:1px dashed var(--line-2);background:radial-gradient(60% 80% at 50% 0,rgba(var(--accent-rgb),.09),transparent 70%),var(--surface)}
+.tours-empty__icon{display:grid;place-items:center;width:84px;height:84px;margin-bottom:6px;border-radius:24px;font-size:38px;color:var(--accent);background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.32);box-shadow:0 0 40px rgba(var(--accent-rgb),.15);rotate:-8deg;animation:nh-float 6s ease-in-out infinite}
+.tours-empty__title{font-size:var(--fs-h3)}
+.tours-empty__text{max-width:46ch;color:var(--text-2)}
+.tours-empty .btn{margin-top:8px}
+
+/* ---------- Мобильные ---------- */
+@media (max-width:760px){
+  .tours-feature{margin-bottom:56px}
+  .tours-tl__bar{gap:12px}
+  .tours-months{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:calc(100% + var(--gutter));margin-right:calc(var(--gutter) * -1);padding:2px var(--gutter) 2px 0}
+  .tours-months::-webkit-scrollbar{display:none}
+  .tours-month{flex:none;min-height:38px;padding:0 14px}
+  .tours-progress{margin-top:18px}
+}
+
+/* ---------- Уровни анимации ---------- */
+html.motion-soft .tours-spots i::after,html.motion-off .tours-spots i::after,
+html.motion-soft .tours-cd__pulse::after,html.motion-off .tours-cd__pulse::after{animation:none;opacity:0}
+html.motion-soft .tours-cd__sep,html.motion-off .tours-cd__sep{animation:none}
+html.motion-soft .tours-empty__icon,html.motion-off .tours-empty__icon{animation:none}
+html.motion-off .tours-track{transition:none}

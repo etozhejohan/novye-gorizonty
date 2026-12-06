@@ -1,0 +1,13 @@
+
+.demo-badge {
+  display: inline-flex; align-items: center; gap: .55em;
+  width: fit-content; margin: 0 0 .8rem; padding: .34rem .7rem;
+  border: 1px solid rgba(200, 237, 255, .4); border-radius: 100px;
+  background: #101d2e; color: #eef5ff; font-size: .79rem; font-weight: 750;
+}
+.demo-badge::before { content: ''; width: .44rem; height: .44rem; border-radius: 50%; background: var(--accent-2); }
+.demo-policy { width: min(91%, 820px); padding: 3rem 0 5rem; }
+.demo-policy h1 { margin: 1.65rem 0 1rem; font-size: clamp(1.55rem, 5vw, 3rem); overflow-wrap: anywhere; }
+.demo-policy h2 { margin: 1.6rem 0 .7rem; font-size: clamp(1.1rem, 4vw, 1.55rem); }
+.demo-policy p { margin: 0 0 .9rem; color: var(--text-2); overflow-wrap: anywhere; }
+.demo-policy p a { color: var(--accent); text-decoration: underline; text-underline-offset: .21em; }

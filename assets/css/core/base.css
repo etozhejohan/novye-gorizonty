@@ -1,0 +1,189 @@
+/* =========================================================================
+   Новые Горизонты · базовые стили и общий UI-кит сайта (владелец: ядро)
+   Классы отсюда используют все секции: .container .section .section-head
+   .eyebrow .title .lead .btn .chip .card .glass .ph-badge .price .stars ...
+   ========================================================================= */
+
+/* ---------- Reset ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 12px)}
+html.motion-off{scroll-behavior:auto}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);font-weight:450;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;overflow-x:hidden}
+img,svg,video,canvas,iframe{display:block;max-width:100%}
+img,video{height:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,h5,p,figure,blockquote,ul,ol{margin:0}
+ul[class],ol[class]{list-style:none;padding:0}
+h1,h2,h3,h4{font-family:var(--font-head);font-weight:700;line-height:var(--lh-head);letter-spacing:var(--tracking-head);text-wrap:balance}
+p{text-wrap:pretty}
+::selection{background:rgba(var(--accent-rgb),.35);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+
+/* Скроллбар */
+html{scrollbar-color:rgba(255,255,255,.18) transparent;scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:10px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:rgba(var(--accent-rgb),.5)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Атмосферный фон всей страницы ---------- */
+body::before{ /* сияние */
+  content:"";position:fixed;inset:-20vh -20vw;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(40vw 30vw at 15% 10%,rgba(var(--accent-rgb),.10),transparent 60%),
+    radial-gradient(36vw 28vw at 90% 30%,rgba(var(--accent-3-rgb),.09),transparent 60%),
+    radial-gradient(44vw 30vw at 60% 100%,rgba(var(--accent-2-rgb),.08),transparent 60%);
+}
+body::after{ /* плёночное зерно для премиальной фактуры */
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Доступность ---------- */
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:fixed;left:16px;top:-60px;z-index:calc(var(--z-preloader) + 1);background:var(--accent);color:var(--on-accent);padding:10px 16px;border-radius:var(--radius-sm);font-weight:700;transition:top var(--dur-fast)}
+.skip-link:focus{top:16px}
+
+/* ---------- Сетка и секции ---------- */
+.container{width:100%;max-width:calc(var(--container) + var(--gutter)*2);margin-inline:auto;padding-inline:var(--gutter)}
+.container--wide{max-width:calc(var(--container-wide) + var(--gutter)*2)}
+.container--narrow{max-width:calc(860px + var(--gutter)*2)}
+.site-main{position:relative;z-index:var(--z-content);outline:none}
+.nh-section{position:relative;padding-block:var(--section-y)}
+.nh-section--hero,.nh-section--marquee{padding-block:0}
+.nh-section.nh-error{display:none}
+.section--tight{padding-block:calc(var(--section-y) * .6)}
+
+.section-head{display:grid;gap:18px;margin-bottom:clamp(40px,6vw,72px);max-width:820px}
+.section-head--center{margin-inline:auto;text-align:center;justify-items:center}
+.section-head--split{max-width:none;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;gap:24px 60px}
+@media (max-width:860px){.section-head--split{grid-template-columns:1fr}}
+
+.eyebrow{display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:7px 14px 7px 12px;border:1px solid var(--line-2);border-radius:var(--radius-pill);background:var(--surface);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:var(--fs-xs);font-weight:700;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--text-2)}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--season-accent,var(--accent));box-shadow:0 0 0 4px rgba(var(--accent-rgb),.15),0 0 14px var(--season-accent,var(--accent));flex:none}
+.title{font-size:var(--fs-h2)}
+.title--xl{font-size:var(--fs-h1)}
+.title-grad,.grad-text{background:var(--grad-horizon);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.lead{font-size:var(--fs-lead);color:var(--text-2);line-height:1.6;max-width:62ch}
+.muted{color:var(--muted)}
+.small{font-size:var(--fs-small)}
+.rich p+p{margin-top:1em}
+.rich ul,.rich ol{padding-left:1.3em;margin:.6em 0}
+.rich li+li{margin-top:.35em}
+.rich a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.rich strong,.rich b{color:var(--text);font-weight:750}
+
+/* ---------- Кнопки ---------- */
+.btn{--btn-bg:var(--surface-2);--btn-fg:var(--text);--btn-bd:var(--line-2);position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:var(--radius-pill);border:1px solid var(--btn-bd);background:var(--btn-bg);color:var(--btn-fg);font-family:var(--font-body);font-weight:750;font-size:1rem;letter-spacing:.01em;line-height:1;white-space:nowrap;overflow:hidden;cursor:pointer;transition:transform var(--dur) var(--ease-spring),box-shadow var(--dur) var(--ease-out),background-color var(--dur-fast),border-color var(--dur-fast),color var(--dur-fast);-webkit-tap-highlight-color:transparent;user-select:none}
+.btn .icon{font-size:1.15em;transition:transform var(--dur) var(--ease-out)}
+.btn:hover .icon--arrow-right,.btn:hover .icon-arrow-right{transform:translateX(4px)}
+.btn:hover{border-color:rgba(var(--accent-rgb),.5)}
+.btn:active{transform:scale(.97)}
+.btn--primary{--btn-fg:var(--on-accent);--btn-bd:transparent;background:var(--grad-horizon);background-origin:border-box;background-size:160% 100%;background-position:0% 50%;box-shadow:0 10px 30px rgba(var(--accent-rgb),.28),inset 0 1px 0 rgba(255,255,255,.35);transition:transform var(--dur) var(--ease-spring),box-shadow var(--dur) var(--ease-out),background-position .8s var(--ease-out)}
+.btn--primary:hover{background-position:100% 50%;box-shadow:0 16px 44px rgba(var(--accent-2-rgb),.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn--primary::after{ /* блик */
+  content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .9s var(--ease-out)}
+.btn--primary:hover::after{transform:translateX(120%)}
+.btn--ghost{--btn-bg:transparent}
+.btn--glass{--btn-bg:rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.btn--light{--btn-bg:#fff;--btn-fg:#06101c;--btn-bd:#fff}
+.btn--sm{min-height:40px;padding:0 18px;font-size:.9rem}
+.btn--lg{min-height:62px;padding:0 34px;font-size:1.06rem}
+.btn--icon{width:48px;min-height:48px;padding:0;border-radius:50%}
+.btn--block{width:100%}
+.btn[disabled],.btn.is-loading{opacity:.6;pointer-events:none}
+.btn.is-loading::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:nh-spin .7s linear infinite}
+.btn-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+
+/* Текстовая ссылка со стрелкой */
+.link-arrow{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--accent);background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--dur) var(--ease-out)}
+.link-arrow:hover{background-size:100% 1px}
+
+/* ---------- Чипы, бейджи ---------- */
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--radius-pill);background:var(--surface-2);border:1px solid var(--line);font-size:var(--fs-small);font-weight:650;color:var(--text-2);line-height:1.2;white-space:nowrap}
+.chip .icon{color:var(--season-accent,var(--accent))}
+.chip--accent{background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.35);color:var(--text)}
+.chip--warm{background:rgba(var(--accent-2-rgb),.12);border-color:rgba(var(--accent-2-rgb),.35);color:var(--text)}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Метка заглушки: показывается поверх фото/видео, пока клиент не загрузил своё */
+.ph-badge{position:absolute;z-index:3;left:12px;top:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--radius-pill);background:rgba(5,9,18,.72);border:1px dashed rgba(255,255,255,.35);color:#dbe7ff;font-size:11px;font-weight:700;letter-spacing:.04em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
+.ph-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--warning)}
+.example-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:var(--radius-pill);border:1px dashed rgba(255,194,75,.6);color:var(--warning);font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+
+/* ---------- Карточки и стекло ---------- */
+.card{position:relative;border-radius:var(--radius-lg);background:var(--grad-surface);border:1px solid var(--line);box-shadow:var(--shadow-sm);overflow:hidden;transition:border-color var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out),transform var(--dur) var(--ease-out)}
+.card:hover{border-color:var(--line-2)}
+.glass{background:rgba(255,255,255,.06);border:1px solid var(--line-2);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+/* Подсветка за курсором: эффект включается атрибутом data-spotlight (fx.js задаёт --mx/--my) */
+[data-spotlight]{--mx:50%;--my:50%}
+[data-spotlight]::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity var(--dur);background:radial-gradient(420px circle at var(--mx) var(--my),rgba(var(--accent-rgb),.13),transparent 45%)}
+[data-spotlight]:hover::before{opacity:1}
+[data-spotlight]>*{position:relative;z-index:1}
+
+/* Медиа-обёртка с соотношением сторон */
+.media{position:relative;overflow:hidden;border-radius:inherit;background:var(--bg-3)}
+.media>img,.media>video,.media>iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.ratio-16x9{aspect-ratio:16/9}
+.ratio-4x3{aspect-ratio:4/3}
+.ratio-1x1{aspect-ratio:1/1}
+.ratio-3x4{aspect-ratio:3/4}
+
+/* ---------- Цена, звёзды, иконки ---------- */
+.icon{width:1em;height:1em;flex:none;vertical-align:-.125em}
+.icon-badge{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(var(--accent-rgb),.1);border:1px solid rgba(var(--accent-rgb),.25);color:var(--season-accent,var(--accent));font-size:24px;flex:none}
+.price{font-family:var(--font-head);font-weight:700;font-size:1.35rem;letter-spacing:-.01em;white-space:nowrap}
+.price small{font-family:var(--font-body);font-size:.8rem;font-weight:600;color:var(--muted);margin-left:4px}
+.stars{display:inline-flex;gap:2px;color:#ffc94b}
+.stars .icon{width:16px;height:16px}
+.stars .is-off{color:rgba(255,255,255,.18)}
+
+/* ---------- Списки и разделители ---------- */
+.check-list{display:grid;gap:10px;list-style:none;padding:0;margin:0}
+.check-list li{position:relative;padding-left:30px;color:var(--text-2)}
+.check-list li::before{content:"";position:absolute;left:0;top:.2em;width:20px;height:20px;border-radius:50%;background:rgba(var(--accent-rgb),.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338e1ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--line-2),transparent);border:0;margin:0}
+
+/* ---------- Поля формы (используются формами заявки и отзыва) ---------- */
+.field{position:relative;display:grid;gap:6px}
+.field__label{font-size:var(--fs-small);font-weight:650;color:var(--text-2)}
+.input,.select,.textarea{width:100%;min-height:54px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--text);outline:none;transition:border-color var(--dur-fast),box-shadow var(--dur-fast),background-color var(--dur-fast)}
+.textarea{min-height:110px;resize:vertical;line-height:1.5}
+.input::placeholder,.textarea::placeholder{color:var(--muted)}
+.input:focus,.select:focus,.textarea:focus{border-color:rgba(var(--accent-rgb),.7);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.15);background:rgba(255,255,255,.06)}
+.field.is-invalid .input,.field.is-invalid .select,.field.is-invalid .textarea{border-color:var(--danger);box-shadow:0 0 0 4px rgba(255,90,110,.12)}
+.field__error{font-size:var(--fs-xs);color:var(--danger);font-weight:650}
+.select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b6c3da' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px;padding-right:44px}
+.select option{background:var(--surface-solid);color:var(--text)}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:var(--fs-small);color:var(--text-2);line-height:1.5;cursor:pointer}
+.check input{appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;border-radius:7px;border:1.5px solid var(--line-2);background:rgba(255,255,255,.04);display:grid;place-items:center;cursor:pointer;transition:background-color var(--dur-fast),border-color var(--dur-fast)}
+.check input::after{content:"";width:11px;height:6px;border-left:2.5px solid var(--on-accent);border-bottom:2.5px solid var(--on-accent);transform:translateY(-1px) rotate(-45deg) scale(0);transition:transform var(--dur-fast) var(--ease-spring)}
+.check input:checked{background:var(--accent);border-color:var(--accent)}
+.check input:checked::after{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.check a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.hp-field{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+
+/* ---------- Пустые состояния ---------- */
+.empty-state{display:grid;justify-items:center;gap:10px;text-align:center;padding:48px 24px;border:1px dashed var(--line-2);border-radius:var(--radius-lg);color:var(--muted)}
+.empty-state .icon{font-size:34px;color:var(--accent)}
+
+/* ---------- Анимации общего назначения ---------- */
+@keyframes nh-spin{to{transform:rotate(360deg)}}
+@keyframes nh-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes nh-pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.55)}100%{box-shadow:0 0 0 18px rgba(var(--accent-rgb),0)}}
+@keyframes nh-shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes nh-fade-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes nh-shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+.shake{animation:nh-shake .5s both}
+
+/* Уровни анимации (класс ставит NH.theme.apply по настройке из админки и prefers-reduced-motion) */
+html.motion-off *,html.motion-off *::before,html.motion-off *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+
+/* Предпросмотр в админке: всё видно сразу, без ожидания прокрутки */
+html.is-preview [data-reveal],html.is-preview [data-split]{opacity:1!important;transform:none!important;filter:none!important}
+
+/* Печать */
+@media print{body::before,body::after,.site-header,.preloader,#nh-overlays{display:none!important}body{background:#fff;color:#000}}
