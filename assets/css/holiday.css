@@ -1,0 +1,178 @@
+/* The toggle stays available as the way to stop all seasonal decoration. */
+.holiday-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #63849a;
+  border-radius: 999px;
+  background: linear-gradient(115deg, #102637, #122132);
+  color: #f1f9ff;
+  font: 750 .88rem/1.25 var(--font-body, sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color .22s, box-shadow .22s;
+}
+.holiday-toggle[hidden] { display: none; }
+.holiday-toggle svg { flex: none; color: #8be9ff; transition: transform .55s ease; }
+.holiday-toggle:hover { border-color: #a1e7f5; box-shadow: 0 0 20px #69ceee26; }
+.holiday-toggle:focus-visible { outline: 3px solid var(--accent, #8be9ff); outline-offset: 3px; }
+.holiday-switch {
+  flex: none;
+  width: 31px;
+  height: 18px;
+  padding: 2px;
+  border: 1px solid #95b1c4;
+  border-radius: 1rem;
+}
+.holiday-switch::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: #dbf1ff;
+  border-radius: 50%;
+  transition: transform .25s ease;
+}
+.holiday-toggle[aria-pressed="true"] {
+  color: #fff8e0;
+  border-color: #edc675;
+  background: linear-gradient(115deg, #154235, #10342e);
+  box-shadow: 0 0 25px #efc87525;
+}
+.holiday-toggle[aria-pressed="true"] svg { color: #ffdc91; transform: rotate(90deg); }
+.holiday-toggle[aria-pressed="true"] .holiday-switch { border-color: #ffdc91; background: #ffdc91; }
+.holiday-toggle[aria-pressed="true"] .holiday-switch::before { background: #0d3327; transform: translateX(13px); }
+
+:root.holiday-active {
+  --accent: #ffda83;
+  --accent-rgb: 255, 218, 131;
+  --accent-2: #ff817f;
+  --on-accent: #14231d;
+  --bg: #061613;
+  --bg-2: #0a201c;
+  --bg-3: #13372d;
+  --line-2: rgba(212, 241, 225, .2);
+  --text: #f7fcf7;
+  --text-2: #c4dcd4;
+}
+.holiday-active .site-header { background: #071e19; border-bottom-color: #b599596e; }
+.holiday-active .hero h1 span { color: #ffe4a4; }
+@supports (background-clip: text) {
+  .holiday-active .hero h1 span {
+    background: linear-gradient(102deg, #fff9e5, #ffd780 45%, #ffefbe);
+    background-clip: text;
+    color: transparent;
+  }
+}
+.holiday-active .section-activities, .holiday-active .section-corporate,
+.holiday-active .season-strip { background: #0a201c; }
+.holiday-active .card, .holiday-active .faq-item,
+.holiday-active .filters button[aria-pressed="false"] { background: #102924; }
+.holiday-active .contact-panel {
+  background: radial-gradient(ellipse at 85% 10%, #295c43, transparent 75%), #102e27;
+  border-color: #907946;
+}
+.holiday-active .button-primary:hover { background: #ffedb7; }
+.holiday-active .hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 66% 0%, #64edbf5c, transparent 43%),
+    radial-gradient(ellipse at 90% 12%, #b780eb50, transparent 35%),
+    radial-gradient(ellipse at 50% 6%, #78beff26, transparent 58%);
+  mix-blend-mode: screen;
+  animation: holiday-sky 9s ease-in-out infinite alternate;
+}
+
+.holiday-lights, .holiday-snow {
+  pointer-events: none;
+  user-select: none;
+}
+.holiday-lights {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: 40px;
+  display: flex;
+  overflow: hidden;
+}
+.holiday-lights svg { display: block; flex: 1 1 0; min-width: 0; height: 100%; }
+.holiday-bulb {
+  color: #ffda73;
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor);
+  animation: holiday-glow 4s ease-in-out infinite alternate;
+}
+.holiday-bulb-1 { color: #ff7979; animation-delay: -2.5s; }
+.holiday-bulb-2 { color: #8cfad3; animation-delay: -4.5s; }
+.holiday-bulb-3 { color: #ffe7aa; animation-delay: -6s; }
+.holiday-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  opacity: .88;
+}
+@keyframes holiday-glow {
+  from { opacity: .7; }
+  to { opacity: 1; }
+}
+@keyframes holiday-sky {
+  from { opacity: .57; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 1100px) {
+  .header-inner .holiday-toggle { position: relative; width: 44px; padding: 0; }
+  .header-inner .holiday-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .header-inner .holiday-switch { display: none; }
+}
+@media (max-width: 700px) {
+  .holiday-lights { height: 35px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-active .hero-media::after, .holiday-bulb { animation: none; }
+  .holiday-toggle, .holiday-toggle svg, .holiday-switch::before { transition: none; }
+  .holiday-snow { opacity: .55; }
+}
+@media (forced-colors: active) {
+  .holiday-snow, .holiday-lights, .holiday-active .hero-media::after { display: none; }
+  .holiday-active .hero h1 span { color: CanvasText; background: none; }
+  .holiday-toggle[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -4px; }
+  .holiday-switch::before { background: ButtonText; forced-color-adjust: none; }
+}
+@media print {
+  .holiday-toggle, .holiday-snow, .holiday-lights, .holiday-active .hero-media::after { display: none; }
+}
+
+:root[data-palette="amber"]:not(.holiday-active) { --accent: #ffb573; --accent-rgb: 255,181,115; }
+:root[data-palette="mint"]:not(.holiday-active) { --accent: #78e9ba; --accent-rgb: 120,233,186; }
+.holiday-compact { display: none; }
+@media (max-width: 1100px) {
+  .header-inner .holiday-toggle { width: auto; padding: 0 10px; gap: 6px; }
+  .holiday-compact { display: inline; white-space: nowrap; font-size: .8rem; }
+}
+@media (max-width: 580px) {
+  .header-contact { display: none; }
+  .site-nav .menu-contact { display: block; }
+  .menu-toggle { width: 44px; padding: 0; font-size: 0; }
+  .menu-toggle span { margin: 0; font-size: 1.05rem; }
+}
+@media (max-width: 365px) {
+  .header-inner { gap: 5px; }
+  .header-inner .brand { font-size: .68rem; gap: 6px; }
+  .header-inner .brand img { width: 34px; height: 34px; }
+  .header-inner .holiday-toggle { padding: 0 7px; gap: 4px; }
+}

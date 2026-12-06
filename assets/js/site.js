@@ -28,6 +28,13 @@ document.addEventListener('keydown', event => {
   setMenu(false);
   menu.focus();
 });
+function closeOutsideMenu(event) {
+  if (mobile.matches && !nav.hidden && !nav.contains(event.target) && !menu.contains(event.target)) {
+    setMenu(false);
+  }
+}
+document.addEventListener('click', closeOutsideMenu);
+document.addEventListener('focusin', closeOutsideMenu);
 mobile.addEventListener('change', syncMenu);
 syncMenu();
 
@@ -48,8 +55,8 @@ filters.forEach(button => button.addEventListener('click', () => showActivities(
 document.querySelectorAll('[data-season-link]').forEach(link => {
   link.addEventListener('click', () => showActivities(link.dataset.seasonLink));
 });
-document.querySelector('.hero-actions a[href="#activities"]').addEventListener('click', () => showActivities('all'));
-document.querySelector('.section-about a[href="#activities"]').addEventListener('click', () => showActivities('all'));
+document.querySelector('.hero-actions a[href="#activities"]')?.addEventListener('click', () => showActivities('all'));
+document.querySelector('.section-about a[href="#activities"]')?.addEventListener('click', () => showActivities('all'));
 
 const gallery = [...document.querySelectorAll('[data-gallery]')];
 const dialog = document.querySelector('#gallery-dialog');
@@ -86,6 +93,28 @@ dialog.addEventListener('keydown', event => {
 dialog.addEventListener('click', event => {
   if (event.target === dialog) dialog.close();
 });
+let touchStart;
+preview.addEventListener('touchstart', event => {
+  touchStart = event.touches.length === 1 ? event.touches[0] : null;
+}, { passive: true });
+preview.addEventListener('touchend', event => {
+  if (!touchStart || event.touches.length) return;
+  const end = event.changedTouches[0];
+  const dx = end.clientX - touchStart.clientX;
+  const dy = end.clientY - touchStart.clientY;
+  touchStart = null;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    showPicture(current + (dx < 0 ? 1 : -1));
+  }
+}, { passive: true });
 dialog.addEventListener('close', () => trigger?.focus({ preventScroll: true }));
 
 root.classList.add('enhanced');
+
+const policy = document.querySelector('#privacy');
+function openPolicy() {
+  if (location.hash === '#privacy') policy.open = true;
+}
+document.querySelector('.policy-link').addEventListener('click', () => { policy.open = true; });
+window.addEventListener('hashchange', openPolicy);
+openPolicy();

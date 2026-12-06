@@ -1,0 +1,251 @@
+/* Свет лежит под затемняющим слоем hero, поэтому текст сохраняет контраст. */
+.hero-media {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 20% 12% at 82% 37%, #ffbc5847, transparent 96%),
+    radial-gradient(ellipse 37% 24% at 81% 36%, #ff855431, transparent 84%),
+    radial-gradient(ellipse 44% 45% at 63% 73%, #368aca22, transparent);
+}
+
+.hero-location {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+}
+
+.hero-location::before {
+  content: "";
+  width: clamp(24px, 4vw, 54px);
+  height: 2px;
+  flex: none;
+  background: linear-gradient(90deg, var(--accent), #ffb97b);
+}
+
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .hero h1 span {
+      background-image: linear-gradient(102deg, #f6fbff 3%, #b2efff 37%, #65ddff 49%, #e4ffff 56%, #9be5ff 67%, #ffe1ba 99%);
+      background-size: 185% 100%;
+      background-position: 25% center;
+      background-clip: text;
+    }
+  }
+}
+
+.reading-progress {
+  position: fixed;
+  z-index: 12;
+  inset: auto 0 0;
+  height: 3px;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--accent), #a1bbff, var(--accent-2));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-media::after {
+    animation: horizon-light 3.8s ease-out both;
+  }
+
+  .hero h1 {
+    animation: horizon-title .85s cubic-bezier(.18,.78,.22,1);
+  }
+
+  .hero h1 span {
+    animation: horizon-sheen 2.6s ease-out;
+  }
+
+  .hero-location::before {
+    transform-origin: left;
+    animation: horizon-line .95s cubic-bezier(.22,.78,.24,1);
+  }
+
+  .hero-lead, .hero-copy, .hero-actions {
+    animation: horizon-rise .68s cubic-bezier(.2,.75,.25,1) backwards;
+  }
+
+  .hero-copy { animation-delay: 60ms; }
+  .hero-actions { animation-delay: 110ms; }
+
+  /* Только вошедшие в окно элементы получают анимацию. Обычное состояние всегда видно. */
+  .horizon-enter {
+    animation: horizon-rise .65s cubic-bezier(.2,.75,.25,1) backwards;
+  }
+
+  .card-grid > .horizon-enter:nth-child(3n + 2),
+  .gallery-grid > .horizon-enter:nth-child(even) { animation-delay: 60ms; }
+  .card-grid > .horizon-enter:nth-child(3n) { animation-delay: 100ms; }
+
+  .faq-item[open] > p, .gallery-dialog[open] .gallery-view {
+    animation: horizon-rise .22s ease-out;
+  }
+
+  .button, .filters button, .season-links a, .faq-item, .gallery-tile, .card {
+    transition:
+      transform .26s ease-out,
+      background-color .22s,
+      border-color .22s,
+      box-shadow .26s;
+  }
+
+  .button > span, .text-link > span, .season-arrow {
+    transition: transform .25s ease-out;
+  }
+
+  .about-image img { transition: transform .55s cubic-bezier(.2,.75,.25,1); }
+  .button:active, .filters button:active { transform: scale(.98); }
+}
+
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  .hero-media[data-depth] img {
+    transform: translate3d(var(--pan-x, 0px), var(--pan-y, 0px), 0) scale(1.085);
+    transition: transform .24s ease-out;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button:hover { transform: translateY(-2px); }
+  .button-primary:hover { box-shadow: 0 6px 28px #38e1ff36; }
+  .button > span, .text-link > span { display: inline-block; }
+  .button:hover > span, .text-link:hover > span, .season-links a:hover .season-arrow {
+    transform: translate(2px, -2px);
+  }
+  .hero-actions .button-primary:hover > span { transform: translateY(3px); }
+  .card:hover, .gallery-tile:not(:disabled):hover {
+    transform: translateY(-4px);
+    border-color: var(--season-accent, var(--accent));
+    box-shadow: 0 16px 34px #0005;
+  }
+  .about-image:hover img { transform: scale(1.035); }
+  .faq-item:hover { border-color: #63849b; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress { display: none; }
+  .gallery-tile:not(:disabled):hover img { transform: none; }
+}
+
+@media (forced-colors: active), print {
+  .reading-progress, .hero-media::after { display: none; }
+}
+
+@keyframes horizon-light {
+  from { opacity: .35; }
+  to { opacity: 1; }
+}
+
+@keyframes horizon-title {
+  from { opacity: .76; translate: 0 .12em; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes horizon-sheen {
+  from { background-position: 95% center; }
+  to { background-position: 25% center; }
+}
+
+@keyframes horizon-line {
+  from { transform: scaleX(.15); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes horizon-rise {
+  from { opacity: .72; translate: 0 13px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Обе обложки остаются за градиентом, который обеспечивает контраст текста. */
+.hero:has(.summer-scene) { overflow: clip; }
+
+.summer-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 74% 51%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero[data-landscape="summer"] .summer-scene { opacity: 1; }
+
+.scene-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 22px;
+  padding: 4px;
+  border: 1px solid #7791a7;
+  border-radius: 999px;
+  background: #071320e8;
+}
+
+.scene-switch button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #e9f5ff;
+  font: 800 .86rem/1.25 var(--font-body);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.scene-switch button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #80eaff;
+}
+
+.scene-switch [data-scene="summer"]::before { background: #ffad60; }
+.scene-switch button:hover { border-color: #89a6ba; }
+.scene-switch [aria-pressed="true"] { color: #062239; background: #aceeff; }
+.scene-switch [data-scene="summer"][aria-pressed="true"] { color: #36200b; background: #ffd099; }
+.scene-switch [aria-pressed="true"]::before { background: currentColor; }
+.scene-switch button:focus-visible { outline-offset: 1px; }
+
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    :root:not(.holiday-active) .hero[data-landscape="summer"] h1 span {
+      background-image: linear-gradient(100deg, #fff7dc 8%, #ffc582 65%, #ffe7b9);
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .summer-scene { object-position: 74% center; }
+  .scene-switch { margin-top: 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .summer-scene { transition: opacity .7s ease-in-out; }
+  .scene-switch button { transition: background-color .25s, border-color .25s, color .25s; }
+}
+
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  .summer-scene {
+    transform: translate3d(var(--pan-x, 0px), var(--pan-y, 0px), 0) scale(1.085);
+    transition: opacity .7s ease-in-out, transform .24s ease-out;
+  }
+}
+
+@media (forced-colors: active) {
+  .scene-switch [aria-pressed="true"] { border-color: Highlight; outline: 2px solid Highlight; }
+}
