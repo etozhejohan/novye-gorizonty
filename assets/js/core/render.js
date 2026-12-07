@@ -42,7 +42,6 @@
       NH.motion = lvl;
       html.classList.remove('motion-full', 'motion-soft', 'motion-off');
       html.classList.add('motion-' + lvl);
-      html.classList.toggle('no-cursor', t.cursor === false || u.isTouch() || lvl === 'off');
       var meta = d.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', bg);
     }
   };

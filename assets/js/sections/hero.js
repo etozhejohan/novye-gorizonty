@@ -225,12 +225,6 @@
       '<span class="hero-scroll__mouse" aria-hidden="true"><i></i></span><span class="hero-scroll__txt" aria-hidden="true">Листайте</span></a>';
   }
 
-  function badgesHTML(bg) {
-    if (bg.type !== 'image' || !NH.media.badge) return '';
-    var bw = NH.media.badge(photoFor(bg, 'winter').ref), bs = NH.media.badge(photoFor(bg, 'summer').ref);
-    if (!bw && !bs) return '';
-    return '<div class="hero-badges">' + (bw ? '<span class="hero-badge" data-for="winter">' + bw + '</span>' : '') + (bs ? '<span class="hero-badge" data-for="summer">' + bs + '</span>' : '') + '</div>';
-  }
 
   /* =========================================================================
      Эффекты поверх фото/видео: сияние, снег / пыль, свет за курсором
@@ -302,7 +296,6 @@
       var season = initialSeason(data, ctx), bg = bgOf(data, motion);
       var brand = u.get(ctx.content, 'brand.name', '');
       var title = str(data.title) || str(brand);
-      var demo = '<p class="demo-badge">Демонстрационная версия</p>';
       var eyebrow = str(data.eyebrow) ? '<p class="eyebrow hero-eyebrow hero-a" style="--d:80ms">' + esc(data.eyebrow) + '</p>' : '';
       var h1 = title ? '<h1 id="hero-title" class="hero-title' + (full ? '' : ' hero-a') + '" style="--fit:' + titleFit(title) + ';--d:200ms">' + titleHTML(title, full) + '</h1>' : '<h1 id="hero-title" class="visually-hidden">' + esc(brand) + '</h1>';
       var text = str(data.text) ? '<p class="hero-text hero-a" style="--d:760ms">' + u.nl2br(str(data.text)) + '</p>' : '';
@@ -310,10 +303,9 @@
       var foot = scrollHTML(ctx) + seasonSwitchHTML(season);
       return '<div class="hero hero--' + bg.type + '" data-bg="' + bg.type + '" data-season="' + season + '">' +
         '<div class="hero-bg" aria-hidden="true">' + bgHTML(bg, season, motion) + '<div class="hero-scrim"></div></div>' +
-        badgesHTML(bg) +
         '<div class="hero-inner container container--wide">' +
           '<div class="hero-content">' +
-            demo + eyebrow + h1 + leadHTML(data, motion) + text +
+            eyebrow + h1 + leadHTML(data, motion) + text +
             (ctas ? '<div class="hero-ctas hero-a" style="--d:880ms">' + ctas + '</div>' : '') +
             chipsHTML(data) +
           '</div>' +

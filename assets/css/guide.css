@@ -16,7 +16,7 @@ header{padding:19px 0}header,footer,nav,button{font-size:.93rem}
 .cover{min-height:clamp(350px,31vw,455px);position:relative;isolation:isolate;overflow:hidden;border-radius:30px;display:flex;align-items:flex-end;background:#132134}
 .cover>img,.cover:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .cover:after{content:"";background:linear-gradient(90deg,#040b19ed,transparent 95%),linear-gradient(0deg,#050915e8,transparent 95%);z-index:-1}
-.cover small{position:absolute;top:20px;right:20px;color:white;background:#070d18cf;border-radius:24px;padding:5px 13px;font-size:.75rem}
+
 .coverCopy{padding:80px var(--pad) 60px;max-width:950px}
 .season,.kicker,dt{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--ice)}
 h1,h2,h3{font-family:var(--font-head);line-height:1.24;letter-spacing:-.025em;margin:0;text-wrap:balance}
@@ -115,7 +115,7 @@ body{font-size:1rem}.wrap{width:91%}header{padding:14px 0}
 .brand{font-size:.74rem;gap:7px;max-width:148px}.brand img{width:31px;height:31px}
 .back{font-size:.8rem;padding:6px 10px;flex-shrink:0}.cover{min-height:360px;border-radius:20px}
 .cover:after{background:linear-gradient(0deg,#060d1b 0%,#060d1baf 58%,#060d1b22)}
-.coverCopy{padding:110px 18px 25px}.cover small{top:12px;right:12px}
+.coverCopy{padding:110px 18px 25px}
 .season{font-size:.7rem}h1{font-size:clamp(1.5rem,6.7vw,2.6rem)}
 .facts{margin:12px 0 0;padding:17px 15px;gap:19px 12px}.facts div{padding:0}dd{font-size:.94rem}dt{font-size:.68rem}
 nav{margin-top:18px;gap:6px}nav a{padding:7px 12px;font-size:.84rem}
@@ -132,7 +132,7 @@ input[type=checkbox]{appearance:none;border:1px solid #222!important;border-radi
 input:checked:after{content:"✓";display:block;line-height:1;text-align:center}
 html{color-scheme:light}body{font-size:10pt}.wrap{width:100%}
 *,*:before,*:after{color:black!important;background:white!important;box-shadow:none!important;border-color:#bbb!important}
-header,footer,nav,.cover img,.cover small,.cover:after,.more,.actions,.skip,.js-only,.mobile,button,#feedback{display:none!important}
+header,footer,nav,.cover img,.cover:after,.more,.actions,.skip,.js-only,.mobile,button,#feedback{display:none!important}
 .cover{min-height:0}.coverCopy,.facts,section,aside{padding:8pt;margin:0}
 .layout{display:block;margin:0}aside{position:static}
 h1{font-size:20pt}h2{font-size:15pt}h3{font-size:11pt}

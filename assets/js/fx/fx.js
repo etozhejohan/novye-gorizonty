@@ -6,8 +6,8 @@
      data-split="words|chars"   разбивка текста (aria-label + aria-hidden кусочки)
      data-count="1400" (+ data-count-prefix / -suffix / -duration / -from)
      data-tilt="8" (+ data-tilt-glare) · data-magnetic="0.3" · data-spotlight
-     data-parallax="0.15" · data-cursor="Смотреть" | "hide"
-   Плюс: свой курсор (мышь, motion-full, без html.no-cursor), полоса прогресса
+     data-parallax="0.15"
+   Плюс: полоса прогресса
    прокрутки, «волна» на .btn, NH.fx.confetti(x, y, {count, colors, spread, power, shapes}).
    Уровни NH.motion: full = всё · soft = только затухания · off = ничего не скрыто.
    Всё на IntersectionObserver + один rAF-цикл, который засыпает, когда покой.
@@ -25,7 +25,7 @@
   var hasIO = 'IntersectionObserver' in w;
 
   var S = {
-    inited: false, gate: false, level: 'full', hide: false, hover: false, cursorOn: false,
+    inited: false, gate: false, level: 'full', hide: false, hover: false,
     vw: w.innerWidth, vh: w.innerHeight, mobile: w.innerWidth < 768
   };
   var now = function () { return (w.performance && performance.now) ? performance.now() : Date.now(); };
@@ -44,8 +44,6 @@
     S.hide = lvl !== 'off' && !NH.isPreview;
     S.hover = lvl === 'full' && canHover();
     html.classList.toggle('fx-on', S.hide);
-    var wantCursor = S.hover && !NH.isPreview && !html.classList.contains('no-cursor');
-    if (wantCursor !== S.cursorOn) { S.cursorOn = wantCursor; cursor.toggle(); }
     if (lvl === 'off') finishCounts();
   }
 
@@ -55,7 +53,6 @@
   function openGate() {
     if (S.gate) return;
     S.gate = true;
-    cursor.toggle();
     scheduleFlush();
     countQueue.splice(0).forEach(startCount);
     parallax.update();
@@ -359,7 +356,7 @@
   })();
 
   /* =======================================================================
-     5. Указатель: курсор, наклон, магнит, подсветка (один rAF-цикл)
+     5. Указатель: наклон, магнит, подсветка (один rAF-цикл)
      ======================================================================= */
   var P = { x: -100, y: -100, has: false, target: null, moved: false };
   var loopOn = false, lastT = 0;
@@ -431,7 +428,6 @@
       });
     }
 
-    if (cursor.frame(dt)) busy = true;
 
     if (busy) w.requestAnimationFrame(tick); else loopOn = false;
   }
@@ -465,7 +461,7 @@
 
   var curTilt = null;
   function onPointerMove(e) {
-    if (e.pointerType === 'touch') { cursor.touch(); return; }
+    if (e.pointerType === 'touch') return;
     P.x = e.clientX; P.y = e.clientY; P.has = true;
     var t = e.target && e.target.nodeType === 1 ? e.target : null;
     // подсветка (motion-full и soft)
@@ -479,7 +475,6 @@
       if (tl !== curTilt) { if (curTilt) tiltLeave(curTilt); curTilt = tl; }
       if (tl) tiltMove(tl);
     }
-    cursor.move(e);
     wake();
   }
   function onScroll() {
@@ -487,7 +482,7 @@
     if (curTilt) tiltMove(curTilt);
     parallax.update();
     progress.update();
-    if (S.hover && (magActive.size || S.cursorOn)) wake();
+    if (S.hover && magActive.size) wake();
   }
   function onResize() {
     S.vw = w.innerWidth; S.vh = w.innerHeight; S.mobile = S.vw < 768;
@@ -498,113 +493,6 @@
     if (h !== S.hover && S.level === 'full') sync();
   }
   var layoutGradSoon = u.debounce(function () { layoutGrad(null); }, 160);
-
-  /* =======================================================================
-     Курсор: точка (мгновенно) + кольцо с инерцией, морфинг на интерактиве
-     ======================================================================= */
-  var cursor = (function () {
-    var root = null, ring = null, shape = null, dot = null, label = null;
-    var rx = -100, ry = -100, mode = '', morphEl = null, morphR = 0, visible = false, lastLabel = '', lastW = '', lastH = '';
-    var INTERACTIVE = 'a[href],button,[role="button"],[role="tab"],label,summary,select,[data-magnetic],[data-lead],input[type="checkbox"],input[type="radio"],input[type="range"],input[type="submit"],input[type="button"],[tabindex]:not([tabindex="-1"])';
-    var TEXT = 'input:not([type="checkbox"],[type="radio"],[type="range"],[type="button"],[type="submit"],[type="reset"],[type="color"],[type="file"],[type="date"]),textarea,[contenteditable="true"],[contenteditable=""]';
-
-    function build() {
-      root = d.createElement('div');
-      root.className = 'fx-cursor';
-      root.setAttribute('aria-hidden', 'true');
-      root.innerHTML = '<div class="fx-cursor__ring"><span class="fx-cursor__shape"></span><span class="fx-cursor__label"></span></div><div class="fx-cursor__dot"></div>';
-      ring = root.firstChild; shape = ring.firstChild; label = ring.lastChild; dot = root.lastChild;
-      d.body.appendChild(root);
-    }
-    function setMode(m, el) {
-      if (m === mode && el === morphEl) return;
-      root.classList.remove('is-' + mode);
-      mode = m; morphEl = m === 'morph' ? el : null;
-      if (m) root.classList.add('is-' + m);
-      lastW = lastH = '';
-      if (morphEl) morphR = parseFloat(getComputedStyle(morphEl).borderTopLeftRadius) || 0;
-      else { shape.style.removeProperty('--cw'); shape.style.removeProperty('--ch'); shape.style.removeProperty('--cr'); }
-      wake();
-    }
-    function classify(t) {
-      if (!t || !t.closest) return ['', null];
-      var lab = t.closest('[data-cursor]');
-      if (lab) {
-        var v = (lab.getAttribute('data-cursor') || '').trim();
-        if (v === 'hide' || v === 'none') return ['hidden', null];
-        if (v) return ['label', v];
-      }
-      if (t.closest(TEXT)) return ['text', null];
-      if (t.closest('iframe,video[controls]')) return ['hidden', null];
-      var it = t.closest(INTERACTIVE);
-      if (!it) return ['', null];
-      if (it.matches('.btn,[data-magnetic]') && !it.matches(':disabled')) {
-        var r = it.getBoundingClientRect();
-        if (r.width < 360 && r.height < 140) return ['morph', it];
-      }
-      return ['hover', null];
-    }
-    function setLabel(v) {
-      if (v === lastLabel) return;
-      lastLabel = v;
-      label.textContent = v;
-      var wdt = Math.ceil(label.scrollWidth || 0);
-      shape.style.setProperty('--lw', Math.min(150, Math.max(92, wdt + 30)) + 'px');
-    }
-    var api = {
-      toggle: function () {
-        var on = S.cursorOn && S.gate;
-        html.classList.toggle('fx-cursor-on', on);
-        if (on && !root && d.body) build();
-        if (!on && root) { root.classList.remove('is-visible'); visible = false; }
-      },
-      touch: function () { if (root && visible) { root.classList.remove('is-visible'); visible = false; } },
-      move: function (e) {
-        if (!root || !html.classList.contains('fx-cursor-on')) return;
-        dot.style.translate = e.clientX + 'px ' + e.clientY + 'px';   // translate, не transform: иначе scale умножит смещение
-        if (!visible) {
-          visible = true; root.classList.add('is-visible');
-          if (rx < -50) { rx = e.clientX; ry = e.clientY; }
-        }
-      },
-      over: function (e) {
-        if (!root || !html.classList.contains('fx-cursor-on') || e.pointerType === 'touch') return;
-        var c = classify(e.target);
-        if (c[0] === 'label') { setLabel(c[1]); setMode('label', null); }
-        else setMode(c[0], c[1]);
-      },
-      out: function (e) {
-        if (!root) return;
-        if (!e.relatedTarget) { root.classList.remove('is-visible'); visible = false; }
-      },
-      down: function (on) { if (root) root.classList.toggle('is-down', on); },
-      /** Шаг анимации кольца; true = ещё движется. */
-      frame: function (dt) {
-        if (!root || !visible) return false;
-        var tx = P.x, ty = P.y, k = lerpK(0.2, dt);
-        if (mode === 'morph' && morphEl) {
-          if (!morphEl.isConnected) { setMode('hover', null); }
-          else {
-            var r = morphEl.getBoundingClientRect();
-            var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-            tx = cx + (P.x - cx) * 0.12; ty = cy + (P.y - cy) * 0.12;
-            var cw = Math.round(r.width + 12) + 'px', ch = Math.round(r.height + 12) + 'px';
-            if (cw !== lastW || ch !== lastH) {
-              lastW = cw; lastH = ch;
-              shape.style.setProperty('--cw', cw);
-              shape.style.setProperty('--ch', ch);
-              shape.style.setProperty('--cr', Math.min(morphR + 6, (r.height + 12) / 2).toFixed(1) + 'px');
-            }
-            k = lerpK(0.26, dt);
-          }
-        }
-        rx += (tx - rx) * k; ry += (ty - ry) * k;
-        ring.style.translate = rx.toFixed(2) + 'px ' + ry.toFixed(2) + 'px';
-        return Math.abs(tx - rx) > 0.15 || Math.abs(ty - ry) > 0.15;
-      }
-    };
-    return api;
-  })();
 
   /* =======================================================================
      6. Полоса прогресса прокрутки
@@ -818,17 +706,13 @@
 
     var pass = { passive: true };
     d.addEventListener('pointermove', onPointerMove, pass);
-    d.addEventListener('pointerover', function (e) { cursor.over(e); }, pass);
     d.addEventListener('pointerout', function (e) {
-      cursor.out(e);
       if (curTilt && (!e.relatedTarget || !curTilt.contains(e.relatedTarget))) { tiltLeave(curTilt); curTilt = null; wake(); }
     }, pass);
     d.addEventListener('pointerdown', function (e) {
-      cursor.down(true);
       var b = e.target && e.target.closest ? e.target.closest('.btn') : null;
       if (b && e.button === 0) ripple(b, e.clientX, e.clientY);
     }, pass);
-    d.addEventListener('pointerup', function () { cursor.down(false); }, pass);
     d.addEventListener('click', function (e) {   // клавиатура (Enter/Пробел): волна из центра
       if (e.detail !== 0) return;
       var b = e.target && e.target.closest ? e.target.closest('.btn') : null;
@@ -836,8 +720,6 @@
     }, true);
     w.addEventListener('scroll', onScroll, pass);
     w.addEventListener('resize', u.rafThrottle(onResize), pass);
-    d.addEventListener('visibilitychange', function () { if (d.hidden) cursor.touch(); });
-    w.addEventListener('blur', function () { cursor.touch(); cursor.down(false); });
 
     if ('MutationObserver' in w && d.body) {
       mo = new MutationObserver(onMutations);

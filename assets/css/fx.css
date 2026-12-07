@@ -95,34 +95,6 @@ html.fx-on.motion-full [data-magnetic]{translate:var(--fx-mx) var(--fx-my)}
 html.fx-on.motion-full [data-parallax]{translate:0 var(--fx-py)}
 
 /* =========================================================================
-   4. Курсор (только мышь, motion-full, без html.no-cursor)
-   ========================================================================= */
-html.fx-cursor-on,html.fx-cursor-on *{cursor:none!important}
-html.fx-cursor-on :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="button"],[type="submit"],[type="reset"],[type="color"],[type="file"],[type="date"]),textarea,[contenteditable="true"],[contenteditable=""]){cursor:text!important}
-html.fx-cursor-on iframe{cursor:auto!important}
-
-.fx-cursor{position:fixed;left:0;top:0;width:0;height:0;z-index:var(--z-cursor);pointer-events:none;opacity:0;transition:opacity .35s var(--fx-ease)}
-.fx-cursor.is-visible{opacity:1}
-.fx-cursor.is-hidden,.fx-cursor.is-text{opacity:0}
-.fx-cursor__ring,.fx-cursor__dot{position:absolute;left:0;top:0;translate:-100px -100px;will-change:translate}
-.fx-cursor__ring{display:grid;place-items:center;contain:layout style}
-.fx-cursor__shape{position:absolute;left:0;top:0;width:var(--cw,38px);height:var(--ch,38px);margin:calc(var(--ch,38px) / -2) 0 0 calc(var(--cw,38px) / -2);border-radius:var(--cr,999px);
-  border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,0);box-shadow:0 0 0 0 rgba(var(--accent-rgb),0);
-  transition:width .55s var(--fx-spring-b),height .55s var(--fx-spring-b),margin .55s var(--fx-spring-b),border-radius .45s var(--fx-ease),border-color .3s,background-color .3s,box-shadow .4s,opacity .3s,scale .35s var(--fx-spring-b)}
-.fx-cursor__dot{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px rgba(var(--accent-rgb),.9);transition:opacity .25s,scale .35s var(--fx-spring-b)}
-.fx-cursor__label{position:absolute;left:0;top:0;translate:-50% -50%;max-width:130px;font-family:var(--font-body);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.15;text-align:center;color:var(--on-accent);white-space:nowrap;opacity:0;scale:.6;transition:opacity .25s,scale .45s var(--fx-spring-b)}
-
-.fx-cursor.is-hover .fx-cursor__shape{--cw:62px;--ch:62px;border-color:rgba(var(--accent-rgb),.75);background:rgba(var(--accent-rgb),.10);box-shadow:0 0 28px rgba(var(--accent-rgb),.25)}
-.fx-cursor.is-hover .fx-cursor__dot{scale:.7}
-.fx-cursor.is-morph .fx-cursor__shape{border-color:rgba(var(--accent-rgb),.85);background:rgba(var(--accent-rgb),.06);box-shadow:0 0 34px rgba(var(--accent-rgb),.32)}
-.fx-cursor.is-morph .fx-cursor__dot{scale:1.15}
-.fx-cursor.is-label .fx-cursor__shape{--cw:var(--lw,92px);--ch:var(--lw,92px);border-color:transparent;background:var(--grad-horizon);box-shadow:0 12px 40px rgba(var(--accent-rgb),.35)}
-.fx-cursor.is-label .fx-cursor__label{opacity:1;scale:1;transition-delay:.06s}
-.fx-cursor.is-label .fx-cursor__dot{opacity:0;scale:0}
-.fx-cursor.is-down .fx-cursor__shape{scale:.82}
-.fx-cursor.is-down .fx-cursor__dot{scale:1.6}
-
-/* =========================================================================
    5. Полоса прогресса прокрутки, «волна» на кнопках, конфетти
    ========================================================================= */
 .fx-progress{position:fixed;left:0;top:0;width:100%;height:2px;z-index:calc(var(--z-header) + 2);pointer-events:none;transform-origin:0 50%;transform:scaleX(0);
@@ -140,8 +112,8 @@ html.is-preview .fx-progress,html.is-locked .fx-progress{opacity:0}
    6. Предпросмотр, печать, выключенная анимация: всё видно сразу
    ========================================================================= */
 html.is-preview .fx-wi,html.is-preview .fx-c,html.motion-off .fx-wi,html.motion-off .fx-c{opacity:1!important;translate:none!important;rotate:none!important;scale:none!important;filter:none!important}
-html.motion-off .fx-cursor,html.motion-off .fx-ripple{display:none}
+html.motion-off .fx-ripple{display:none}
 @media print{
   html.fx-on [data-reveal],html.fx-on [data-split],.fx-wi,.fx-c{opacity:1!important;translate:none!important;scale:none!important;rotate:none!important;transform:none!important;filter:none!important;clip-path:none!important}
-  .fx-cursor,.fx-progress,.fx-confetti,.fx-ripple{display:none!important}
+  .fx-progress,.fx-confetti,.fx-ripple{display:none!important}
 }

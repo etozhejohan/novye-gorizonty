@@ -34,7 +34,7 @@
       accent3: '',
       bg: '',
       animations: 'full',
-      cursor: true,
+      cursor: false,
       preloader: true
     },
 

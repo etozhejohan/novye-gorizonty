@@ -267,12 +267,12 @@
       return NH.root + ref;
     },
     isPlaceholder: function (ref) { return !ref || /^assets\/img\/(ph|photo)\//.test(String(ref)); },
-    /** Иллюстрация, созданная ИИ (assets/img/photo/): показывается метка «Иллюстрация». */
+    /** Иллюстрация, созданная ИИ (assets/img/photo/): источник указан внизу сайта. */
     isIllustration: function (ref) { return !!ref && String(ref).indexOf('assets/img/photo/') === 0; },
-    /** Текст метки для встроенного медиа: «Иллюстрация» | «Заглушка» | '' (своё фото). */
-    phLabel: function (ref) { return NH.media.isIllustration(ref) ? 'Иллюстрация' : (NH.media.isPlaceholder(ref) ? 'Заглушка' : ''); },
+    /** Подпись нужна только для пустых мест. */
+    phLabel: function (ref) { return !NH.media.isIllustration(ref) && NH.media.isPlaceholder(ref) ? 'Заглушка' : ''; },
     /** Готовая метка <span class="ph-badge"> или '' для своего фото. */
-    badge: function (ref) { var t = NH.media.phLabel(ref); return t ? '<span class="ph-badge' + (NH.media.isIllustration(ref) ? ' ph-badge--ai' : '') + '">' + t + '</span>' : ''; },
+    badge: function (ref) { var t = NH.media.phLabel(ref); return t ? '<span class="ph-badge">' + t + '</span>' : ''; },
     kind: function (ref) {
       if (!ref) return 'empty';
       var r = String(ref).toLowerCase();
