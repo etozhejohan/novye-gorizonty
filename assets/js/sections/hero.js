@@ -135,12 +135,12 @@
     if (!lead && !rot.length) return '';
     var rotHTML = '', sr = '';
     if (rot.length === 1 || (rot.length && motion === 'off')) {
-      rotHTML = '<span class="hero-rot hero-rot--static"><span class="hero-rot__w is-on">' + esc(rot[0]) + '</span></span>';
+        rotHTML = '<span class="hero-rot hero-rot--static"><span class="hero-rot__w is-on">' + esc(rot.length > 1 ? 'круглый год' : rot[0]) + '</span></span>';
     } else if (rot.length) {
       var split = motion === 'full';
       rotHTML = '<span class="hero-rot' + (split ? '' : ' hero-rot--fade') + '" aria-hidden="true">' + rot.map(function (r, i) {
         var inner = split
-          ? chars(r).map(function (ch, k) { return '<span class="hero-rot__c" style="--i:' + k + '">' + (ch === ' ' ? '&nbsp;' : esc(ch)) + '</span>'; }).join('')
+            ? r.split(/\s+/).map(function (word, k) { return '<span class="hero-rot__c" style="--i:' + (k * 3) + '">' + esc(word) + '</span>'; }).join(' ')
           : esc(r);
         return '<span class="hero-rot__w' + (i === 0 ? ' is-on' : '') + '">' + inner + '</span>';
       }).join('') + '</span>';
@@ -252,7 +252,8 @@
   Overlay.prototype.resize = function () {
     var W = Math.round(this.cv.clientWidth), H = Math.round(this.cv.clientHeight);
     if (!W || !H || !this.ctx) return;
-    var dpr = NH.HorizonFX.dprCap(1);
+    // Мягкое сияние не требует полноразмерного буфера на экранах Retina.
+    var dpr = Math.min(NH.HorizonFX.dprCap(1), this.mob ? 1 : 1.25, 1152 / W);
     if (W === this.W && H === this.H && dpr === this.dpr) return;
     this.W = W; this.H = H; this.dpr = dpr;
     this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr);
@@ -377,9 +378,14 @@
         }
         if (scene) scene.setScroll(Math.max(0, S.sy - S.top));
         // переходы (смена сезона) идут по реальному времени, физика частиц по ограниченному шагу
-        var rdt = S.lastReal ? Math.min(.25, (now - S.lastReal) / 1000) : .016; S.lastReal = now;
-        if (overlay) overlay.render(dt, now / 1000, S.ptr, S.mx, S.my, rdt);
-        var busy = overlay || Math.abs(S.tx - S.mx) > .002 || Math.abs(S.ty - S.my) > .002;
+        // Один слой частиц за раз. Параллакс остаётся плавным, сияние обновляем до 30 раз в секунду.
+        var drawSky = overlay && !(NH.ny && NH.ny.isOn());
+        if (drawSky && (!S.lastReal || now - S.lastReal >= 32)) {
+          var rdt = S.lastReal ? Math.min(.25, (now - S.lastReal) / 1000) : .033;
+          S.lastReal = now;
+          overlay.render(Math.min(.06, rdt), now / 1000, S.ptr, S.mx, S.my, rdt);
+        }
+        var busy = drawSky || Math.abs(S.tx - S.mx) > .002 || Math.abs(S.ty - S.my) > .002;
         if (busy) schedule(); else { S.last = 0; S.lastReal = 0; }
       }
       function schedule() { if (full && alive && !S.raf && S.inView && !d.hidden) S.raf = w.requestAnimationFrame(tick); }
@@ -395,6 +401,7 @@
         io.observe(root); offs.push(function () { io.disconnect(); });
       }
       offs.push(u.on(d, 'visibilitychange', onVis));
+      offs.push(NH.on('ny', onVis));
       if (full) {
         offs.push(u.on(w, 'scroll', function () { S.sy = w.scrollY || 0; schedule(); }, { passive: true }));
         if (!touch) {

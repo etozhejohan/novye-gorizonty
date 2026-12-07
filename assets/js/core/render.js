@@ -38,7 +38,7 @@
       Object.keys(NH.THEMES).forEach(function (k) { html.classList.remove('theme-' + k); });
       html.classList.add('theme-' + (NH.THEMES[t.preset] ? t.preset : 'aurora'));
       var lvl = t.animations === 'off' || t.animations === 'soft' ? t.animations : 'full';
-      if (u.reducedMotion() && lvl === 'full') lvl = 'soft';
+      if (u.reducedMotion()) lvl = 'off';
       NH.motion = lvl;
       html.classList.remove('motion-full', 'motion-soft', 'motion-off');
       html.classList.add('motion-' + lvl);
@@ -182,8 +182,34 @@
   };
 
   /** Перерисовать одну секцию. */
-  R.section = function (id) {
+  R.section = function (id, overrides) {
     var c = NH.store.content, el = id === 'header' ? d.getElementById('nh-header') : id === 'footer' ? d.getElementById('nh-footer') : d.querySelector('#main > section[data-section="' + id + '"]');
-    if (mountInto(id, el, (c.sections || {})[id], globalsSig(c), true) && NH.fx && NH.fx.refresh) NH.fx.refresh(el);
+    var data = (c.sections || {})[id];
+    if (overrides) data = Object.assign({}, data, overrides);
+    if (mountInto(id, el, data, globalsSig(c), true) && NH.fx && NH.fx.refresh) NH.fx.refresh(el);
   };
+
+  // Пересоздаём только два холста, зависящих от настройки в момент запуска.
+  // Открытые вопросы, фильтры, диалоги и выбранный сезон остаются на месте.
+  function motionChanged() {
+    var c = NH.store && NH.store.content;
+    if (!c) return;
+    var before = NH.motion;
+    NH.theme.apply(c.theme);
+    if (before === NH.motion) return;
+    var root = d.querySelector('#hero .hero[data-season]');
+    var frame = d.activeElement && d.activeElement.closest('#hero,#cta');
+    var focusIndex = frame ? u.qsa('a,button', frame).indexOf(d.activeElement) : -1;
+    if (root) R.section('hero', { scene: root.getAttribute('data-season') });
+    if (d.getElementById('cta')) R.section('cta');
+    if (NH.ny) NH.ny.update(c);
+    if (NH.fx) NH.fx.refresh(d.body);
+    var focus = frame && u.qsa('a,button', frame)[focusIndex];
+    if (focus) focus.focus({ preventScroll: true });
+  }
+  if (w.matchMedia) {
+    var preference = w.matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference.addEventListener) preference.addEventListener('change', motionChanged);
+    else if (preference.addListener) preference.addListener(motionChanged);
+  }
 })(window, document, window.NH);

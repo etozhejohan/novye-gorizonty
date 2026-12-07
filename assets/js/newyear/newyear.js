@@ -18,7 +18,7 @@
      без сохранения. Мягкое предложение включить в даты suggestFrom–suggestTo
      (раз за сеанс).
    • Уважает NH.motion: 'off' = только статичное оформление, 'soft' = редкий
-     медленный снег без салюта и вспышек. Canvas: DPR ≤ 2 (1.5 на телефоне),
+     медленный снег без салюта и вспышек. Canvas: DPR ≤ 1.25 (1 на телефоне),
      пауза при скрытой вкладке, адаптивное число снежинок. Выключение
      убирает всё: элементы, слушатели, таймеры, циклы анимации.
    ========================================================================= */
@@ -52,7 +52,7 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
-  function ratio() { return Math.min(w.devicePixelRatio || 1, mobile() ? 1.5 : 2); }
+  function ratio() { return Math.min(w.devicePixelRatio || 1, mobile() ? 1 : 1.25); }
   function vw() { return w.innerWidth || html.clientWidth || 1; }
   function vh() { return w.innerHeight || html.clientHeight || 1; }
   function raf(fn) { return w.requestAnimationFrame(fn); }
@@ -163,10 +163,8 @@
     if (opts.user) {
       var o = centerOf(opts.origin);
       if (fancy) {
-        if (api.snow) { api.snow.ring(o.x, o.y); api.snow.burst(o.x, o.y, mobile() ? 26 : 46); }
-        var confetti = NH.fx && typeof NH.fx.confetti === 'function';
-        if (confetti) safe('confetti', function () { NH.fx.confetti(o.x, o.y, { count: mobile() ? 46 : 80, colors: COLORS }); });
-        else FW.spark(o.x, o.y, mobile() ? 40 : 70);
+        if (api.snow) { api.snow.ring(o.x, o.y); api.snow.burst(o.x, o.y, mobile() ? 18 : 32); }
+        else FW.spark(o.x, o.y, mobile() ? 18 : 32);
       }
       Sound.chime();
       setTimeout(function () { if (state) greet(); }, fancy ? 650 : 150);
@@ -343,7 +341,7 @@
     }
     function computeGoal() {
       var n = I.n * u.clamp(Math.sqrt((W * H) / (1440 * 900)), .6, 1.35);
-      if (mobile()) n *= .8;
+      n *= mobile() ? .58 : .82;
       if (soft) n *= .35;
       return Math.max(12, Math.round(Math.min(n * perf, mobile() ? 160 : 340)));
     }
@@ -394,11 +392,12 @@
     function step(now) {
       frameId = 0;
       if (!alive) return;
+      if (last && now - last < 32) { schedule(); return; }
       var raw = last ? Math.min(.25, (now - last) / 1000) : .016, dt = Math.min(.05, raw);
       last = now; t += dt;
       acc += raw; cnt++;
       if (cnt >= 90) {            // адаптивность: медленные кадры → меньше снежинок
-        if (acc / cnt > .03 && perf > .35) { perf *= .75; goal = computeGoal(); }
+        if (acc / cnt > .045 && perf > .35) { perf *= .75; goal = computeGoal(); }
         acc = 0; cnt = 0;
       }
       fade = melting ? Math.max(0, fade - dt * 1.8) : Math.min(1, fade + dt * .9);
@@ -914,7 +913,7 @@
     if (!T) return noop;
     var el = d.createElement('div');
     var fw = cfg.fireworks && motion() === 'full';
-    var folded = u.ss.get(SS_FOLD, '') === '1';
+    var folded = u.ss.get(SS_FOLD, mobile() ? '1' : '0') === '1';
     var mode = '', last = {}, flip = {}, timer = 0, midT = 0, inT = 0, popT = 0, alive = true;
     el.className = 'ny-cd' + (folded ? ' is-folded' : '');
     el.setAttribute('role', 'region');
@@ -1216,6 +1215,7 @@
     update: function (c) {
       cfg = norm(c || (NH.store && NH.store.content));
       if (!inited) return;
+      if (motion() === 'off') FW.kill();
       if (NH.isPreview || !cfg.showToggle) {
         var on = wanted();
         if (on !== state) { set(on, {}); return; }

@@ -799,6 +799,18 @@
     if (hasIO) {
       revealIO = new IntersectionObserver(revealEntries, { rootMargin: '0px 0px -7% 0px', threshold: 0 });
       countIO = new IntersectionObserver(countEntries, { rootMargin: '0px 0px -12% 0px', threshold: 0 });
+      // Приостанавливаем фоновую анимацию за пределами экрана.
+      // Небольшой запас позволяет возобновить движение до появления секции.
+      var scenery = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          entry.target.classList.toggle('fx-away', !entry.isIntersecting);
+        });
+      }, { rootMargin: '120px 0px' });
+      function watchSections() {
+        u.qsa('#main > section').forEach(function (section) { scenery.observe(section); });
+      }
+      watchSections();
+      NH.on('rendered', watchSections);
     }
     sync();
     progress.init();

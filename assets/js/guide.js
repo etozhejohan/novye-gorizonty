@@ -23,6 +23,41 @@
     if (byId('dates')) byId('dates').hidden = !byId('dates').querySelector('[data-date]:not([hidden])');
   }
 
+  // Не опрашиваем страницу во время чтения. Счётчик меняется только при
+  // прокрутке или изменении высоты документа (например, при раскрытии FAQ).
+  function initReading() {
+    const line = document.createElement('div');
+    line.className = 'reading-line';
+    line.setAttribute('aria-hidden', 'true');
+    document.body.append(line);
+    let pending = 0;
+    function schedule() {
+      if (pending || document.hidden) return;
+      pending = requestAnimationFrame(() => {
+        pending = 0;
+        const range = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = range > 0 ? Math.max(0, Math.min(1, window.scrollY / range)) : 0;
+        line.style.transform = 'scaleX(' + ratio + ')';
+      });
+    }
+    window.addEventListener('scroll', schedule, {passive: true});
+    window.addEventListener('resize', schedule);
+    window.addEventListener('pageshow', schedule);
+    document.addEventListener('visibilitychange', schedule);
+    if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
+    schedule();
+
+    if (!window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('reached');
+        observer.unobserve(entry.target);
+      }
+    }, {rootMargin: '0px 0px -12% 0px'});
+    document.querySelectorAll('#program ol li').forEach(step => observer.observe(step));
+  }
+
   function downloadList(pack, count) {
     const title = text(document.querySelector('h1'));
     const lines = [title, 'Турклуб «Новые Горизонты» · Кемерово', routeUrl(), '', 'ЧТО ВЗЯТЬ С СОБОЙ', count];
@@ -54,7 +89,9 @@
     function update() {
       const total = items.filter(item => item.checked).length;
       progress.value = total;
-      count.textContent = 'Собрано ' + total + ' из ' + items.length;
+      const complete = total > 0 && total === items.length;
+      count.textContent = 'Собрано ' + total + ' из ' + items.length + (complete ? ' · Рюкзак готов!' : '');
+      pack.classList.toggle('is-packed', complete);
     }
     pack.addEventListener('change', update);
     window.addEventListener('pageshow', update);
@@ -68,11 +105,19 @@
 
   function init() {
     if (byId('pack')) initPacking(byId('pack'));
-    updateDates();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateDates(); });
-    window.addEventListener('pageshow', updateDates);
-    // Обновляем и вкладку, которая осталась открытой после полуночи.
-    setInterval(() => { if (!document.hidden) updateDates(); }, 60000);
+    // Обновление в полночь по времени Кемерова (UTC+7), только в открытой вкладке.
+    let dateTimer;
+    function syncDates() {
+      clearTimeout(dateTimer);
+      if (document.hidden || !byId('dates')) return;
+      updateDates();
+      const day = 86400000;
+      dateTimer = setTimeout(syncDates, day - (Date.now() + 7 * 3600000) % day + 100);
+    }
+    syncDates();
+    document.addEventListener('visibilitychange', syncDates);
+    window.addEventListener('pageshow', syncDates);
+    window.addEventListener('pagehide', () => clearTimeout(dateTimer));
 
     const closed = new Set();
     window.addEventListener('beforeprint', () => {
@@ -104,6 +149,7 @@
     });
     document.documentElement.classList.remove('no-js');
     document.documentElement.classList.add('js');
+    initReading();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once: true});

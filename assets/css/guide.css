@@ -64,11 +64,40 @@ summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var
 .more{margin:28px 0 0}.more a{display:flex;align-items:center;gap:17px;background:var(--surface);border-radius:18px;overflow:hidden;padding-right:12px}
 .more img{width:32%;height:130px;object-fit:cover}
 footer{padding:32px 0 50px;flex-wrap:wrap}
-@media(prefers-reduced-motion:no-preference){
+.reading-line{display:none}
+@media screen{
+.reading-line{display:block;position:fixed;inset:0 0 auto;height:3px;pointer-events:none;z-index:8;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--ice),var(--end));box-shadow:0 1px 9px var(--ice)}
+#program .reached:before{color:#07101c;background:var(--ice)}
+#program .reached:not(:last-child):after{border-color:var(--ice);border-left-style:solid}
+#pack.is-packed .meter{color:#72efc5}
+#pack.is-packed progress{accent-color:#72efc5}
+#pack label:focus-within{color:var(--ice)}
+}
+@media screen and (prefers-reduced-motion:no-preference){
 html{scroll-behavior:smooth}
 .cover img{animation:arrive 1.3s ease-out both}
 @keyframes arrive{from{transform:scale(1.035)}}
-a,button{transition:color .2s,border-color .2s,filter .2s}
+a,button{transition:color .2s,border-color .2s,filter .2s,transform .2s ease-out}
+button:active,.primary:active,.secondary:active,nav a:active,.back:active{transform:scale(.975)}
+#program .reached:before{animation:waypoint .42s ease-out}
+#program .reached:not(:last-child):after{transform-origin:top;animation:path-line .58s .1s cubic-bezier(.2,.8,.3,1) both}
+@keyframes waypoint{0%{transform:scale(.94)}45%{transform:scale(1.11);box-shadow:0 0 0 5px var(--wash)}}
+@keyframes path-line{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#pack input:checked{animation:tick .28s ease-out}
+#pack label span,.meter{transition:color .22s}
+@keyframes tick{40%{transform:scale(1.19)}}
+#pack.is-packed output{animation:packed .38s ease-out}
+@keyframes packed{from{transform:translateY(3px)}}
+.more img{transition:transform .42s ease-out}
+details[open] p{animation:answer .24s ease-out}
+@keyframes answer{from{transform:translateY(-4px);opacity:.8}}
+}
+@media screen and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+.primary:hover,.secondary:hover,nav a:hover,.back:hover,.tools button:hover{transform:translateY(-2px)}
+.more a:hover img{transform:scale(1.04)}
+}
+@media (prefers-reduced-motion:reduce),print{
+*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 @media(max-height:790px){aside{position:static}}
 @media(max-width:920px){
