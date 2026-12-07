@@ -23,7 +23,38 @@
 
   var SEASON_TITLES = { winter: 'Зима', summer: 'Лето', all: 'Круглый год' };
   var SEASON_ICONS = { winter: 'snowflake', summer: 'sun', all: 'compass' };
-  var LINK_LABELS = { tours: 'Смотреть афишу', corporate: 'Программы для команд', contacts: 'Контакты и запись' };
+  var LINK_LABELS = { tours: 'Сравнить маршруты', corporate: 'Программы для команд', contacts: 'Контакты и запись' };
+  // Несколько форматов могут вести на одну программу. Детали маршрута берём
+  // из общего каталога, чтобы на карточке и на странице поездки они совпадали.
+  var routes = {
+    'moto-peshchery': 'peshchery', 'moto-makarak': 'makarak', 'moto-zubya': 'zubya',
+    'sup-rent': 'krasnoe', 'sup-sunset': 'krasnoe', 'sup-bridges': 'tom', 'raft-multi': 'rafting'
+  };
+  var tips = {
+    'moto-rent': ['Первый заезд', 'Если вы впервые на доске с мотором, обсудите с инструктором короткий заезд на ровном участке. Узнайте, где проходит обучение и выдаёт ли клуб шлем вашего размера.'],
+    'moto-peshchery': ['Дорога к скалам', 'Уточните, какую часть пути группа проходит пешком. Для остановок у скал пригодятся тёплый слой и запасные варежки.'],
+    'moto-makarak': ['Время на снегу', 'Сравните общее время поездки и время на доске. Если едете компанией, уточните, сколько досок будет у группы и где можно согреться между заездами.'],
+    'moto-zubya': ['Зимний выезд в горы', 'До покупки билетов согласуйте с клубом точку сбора, обратную дорогу и запас времени на случай непогоды. От формата ночёвки зависит вес рюкзака.'],
+    'moto-corp': ['Если у всех разный опыт', 'Посчитайте, сколько человек хочет кататься и сколько предпочитает остаться у места сбора. Обсудите очередность заездов, тёплое укрытие и общий трансфер.'],
+    'sup-rent': ['Первая прогулка', 'На озере можно начать недалеко от берега. При выборе времени учитывайте ветер. Заранее уточните, как подобрать спасательный жилет и где оставить сухие вещи.'],
+    'sup-sunset': ['Вечер у воды', 'После заката на берегу быстро холодает. Возьмите сухую одежду и тёплую кофту, уточните время возвращения на берег и как добраться домой.'],
+    'sup-bridges': ['Чем река отличается от озера', 'На Томи на темп влияют течение и ветер. Спросите, нужен ли опыт на сапборде, где заканчивается маршрут и как вернуться к месту старта.'],
+    'raft-big': ['Одна лодка на компанию', 'Перед записью назовите число взрослых и детей. Сверьте вместимость рафта, возрастные ограничения, размеры жилетов и способ возвращения с финиша.'],
+    'raft-multi': ['Несколько дней на воде', 'Обсудите ночёвки, питание и распределение общего снаряжения. Для сухой одежды и спальника понадобится защита от воды. Уточните, выдаёт ли клуб гермомешки.'],
+    'raft-corp': ['Как собрать команду', 'Согласуйте с клубом состав группы, время на воде и место общего финиша. Узнайте, как организовать трансфер и какую программу выбрать при плохой погоде.'],
+    tours: ['Как сравнить поездки', 'Сначала решите, сколько времени готовы провести в дороге и нужна ли ночёвка. Затем сравните нагрузку и список снаряжения для каждого варианта.'],
+    quest: ['Для разновозрастной группы', 'Сообщите организатору возраст участников и сколько времени все готовы идти пешком. Уточните длину маршрута, сложность заданий и запасной план на случай дождя.']
+  };
+
+  function routeLink(it, cls, label) {
+    if (!it.guide) return '';
+    return '<a class="btn ' + cls + '" href="trip-' + esc(it.guide.id) + '.html" aria-label="' +
+      esc(label + ' — ' + it.guide.title) + '">' + esc(label) + ico('arrow-right') + '</a>';
+  }
+
+  function rentalLink(cls) {
+    return '<a class="btn ' + cls + '" href="https://dikidi.net/ru/record/1976881?st_m=2&amp;ss_s=21238366" target="_blank" rel="noopener noreferrer">Прокат в DIKIDI' + ico('external') + '</a>';
+  }
   var MQ_CAROUSEL = '(max-width: 759.98px)';
   var NBSP = ' ';
 
@@ -52,6 +83,7 @@
   /* ---------- модель данных (устойчива к пустым и кривым данным) ---------- */
   function normItem(raw, i) {
     raw = u.isObj(raw) ? raw : {};
+    var guide = arr(NH.GUIDES).find(function (g) { return g.id === routes[raw.id]; });
     var price = raw.price == null ? '' : raw.price;
     if (typeof price === 'string') price = price.trim();
     return {
@@ -62,13 +94,14 @@
       season: str(raw.season),
       icon: str(raw.icon) || 'compass',
       title: str(raw.title),
-      text: str(raw.text),
+      guide: guide,
+      text: guide && raw.id !== 'sup-rent' ? str(guide.summary) || str(raw.text) : str(raw.text),
       price: price,
       priceFrom: !!raw.priceFrom,
       priceNote: str(raw.priceNote),
       duration: str(raw.duration),
       age: str(raw.age),
-      tags: arr(raw.tags).map(str).filter(Boolean),
+      tags: arr(raw.tags).concat(guide && raw.id !== 'sup-rent' ? [guide.effort, guide.duration] : []).map(str).filter(Boolean),
       includes: arr(raw.includes).map(str).filter(Boolean),
       image: str(raw.image),
       featured: !!raw.featured,
@@ -293,8 +326,10 @@
     var actions = pay
       ? payButton(it, 'btn--sm svc-card__pay', 'Оплатить') +
         '<a class="btn btn--glass btn--sm" href="#contacts" data-svc-link="" aria-label="Контакты: ' + esc(title) + '">Контакты</a>'
-      : '<a class="btn btn--primary btn--sm" href="#contacts" data-svc-link="" aria-label="Контакты: ' + esc(title) + '">Контакты</a>' +
-        '<button type="button" class="btn btn--glass btn--sm" data-svc-open="' + it.k + '" aria-haspopup="dialog" aria-label="Подробнее: ' + esc(title) + '">Подробнее</button>';
+      : (routeLink(it, 'btn--primary btn--sm', it.id === 'sup-rent' ? 'Прогулка' : 'Маршрут') ||
+          (it.id === 'moto-rent' ? rentalLink('btn--primary btn--sm') : '') ||
+          '<a class="btn btn--primary btn--sm" href="#contacts" aria-label="Как записаться — ' + esc(title) + '">Как записаться</a>') +
+        '<button type="button" class="btn btn--glass btn--sm" data-svc-open="' + it.k + '" aria-haspopup="dialog" aria-label="Подробнее — ' + esc(title) + '">Подробнее</button>';
     return '<li class="svc-item' + (it.featured ? ' svc-item--featured' : '') + '" data-group="' + esc(it.group) + '" style="--lg:' + lg + ';--md:' + md + '"' + (on ? ' data-reveal="up"' : ' hidden') + '>' +
       '<article class="svc-card' + (it.featured ? ' svc-card--featured' : '') + (pay ? ' svc-card--pay' : '') + '" data-tilt="6" data-spotlight aria-labelledby="' + key + '-t">' +
         visualHTML(it, title) +
@@ -383,11 +418,9 @@
       out += '<a class="svc-modal__contact" href="' + esc(u.phoneHref(ph.number)) + '">' + ico('phone') +
         '<span>' + esc(u.formatPhone(ph.number)) + (ph.label ? '<small>' + esc(ph.label) + '</small>' : '') + '</span></a>';
     }
-    if (c.booking && c.booking.url && u.safeHref(c.booking.url) !== '#') {
-      out += '<a class="svc-modal__contact" href="' + esc(u.safeHref(c.booking.url)) + '" target="_blank" rel="noopener noreferrer">' + ico('calendar-check') +
-        '<span>' + esc(c.booking.label || 'Онлайн-запись') + '</span></a>';
-    }
-    return out ? '<div class="svc-modal__contacts"><p class="svc-modal__contacts-title">Или свяжитесь напрямую</p>' + out + '</div>' : '';
+    out += '<a class="svc-modal__contact" href="https://t.me/new_gorizons" target="_blank" rel="noopener noreferrer">' +
+      ico('message') + '<span>Спросить в Telegram</span></a>';
+    return '<div class="svc-modal__contacts"><p class="svc-modal__contacts-title">Связаться с клубом</p>' + out + '</div>';
   }
 
   function payNoteHTML(ctx) {
@@ -403,7 +436,11 @@
 
   function detailHTML(it, m, ctx, still) {
     var s = seasonById(m, it.group), title = it.title || 'Без названия', url = mediaUrl(it.image);
-    var pay = canPay(it), lead = esc(it.title);
+    var pay = canPay(it), tip = tips[it.id];
+    var advice = tip ? '<h3 class="svc-modal__sub">' + esc(tip[0]) + '</h3><p class="svc-modal__text">' + esc(tip[1]) + '</p>' : '';
+    var rental = it.id === 'moto-rent';
+    var route = rental ? rentalLink('btn--primary btn--block') :
+      routeLink(it, 'btn--primary btn--block', it.id === 'sup-rent' ? 'Прогулка на озере' : 'Открыть маршрут');
     var facts = (it.duration ? factHTML('clock', 'Длительность', it.duration) : '') +
       (it.age ? factHTML('user', 'Возраст', it.age) : '') +
       (s ? factHTML(s.icon, 'Сезон', s.title) : '');
@@ -420,11 +457,12 @@
       ? payButton(it, 'btn--block svc-modal__pay', 'Оплатить онлайн') +
         '<a class="btn btn--glass btn--block svc-modal__cta" href="#contacts" data-svc-link="">' + ico('message') + 'Посмотреть контакты</a>' +
         payNoteHTML(ctx)
-      : '<a class="btn btn--primary btn--block svc-modal__cta" href="#contacts" data-svc-link="">Посмотреть контакты' + ico('arrow-right') + '</a>';
+      : route + '<a class="btn ' + (route ? 'btn--glass' : 'btn--primary') + ' btn--block svc-modal__cta" href="#contacts" data-svc-link>Как записаться' + ico('arrow-right') + '</a>';
     var bar = pay
       ? '<a class="btn btn--glass btn--sm svc-modal__bar-lead" href="#contacts" data-svc-link="" aria-label="Посмотреть контакты">' + ico('message') + '<span>Контакты</span></a>' +
         payButton(it, 'btn--sm svc-modal__bar-cta', 'Оплатить')
-      : '<a class="btn btn--primary btn--sm svc-modal__bar-cta" href="#contacts" data-svc-link="">Посмотреть контакты' + ico('arrow-right') + '</a>';
+      : (rental ? rentalLink('btn--primary btn--sm') : routeLink(it, 'btn--primary btn--sm', 'Маршрут')) +
+        '<a class="btn ' + (route ? 'btn--glass' : 'btn--primary') + ' btn--sm svc-modal__bar-cta" href="#contacts" data-svc-link>Как записаться</a>';
     return '<article class="svc-modal' + (still ? ' svc-modal--still' : '') + (pay ? ' svc-modal--pay' : '') + '"' + (s ? ' data-season="' + esc(s.id) + '"' : '') + '>' +
       '<div class="svc-modal__hero">' +
         '<span class="svc-art" aria-hidden="true">' + ico(it.icon) + '</span>' +
@@ -438,13 +476,13 @@
         tags +
         '<div class="svc-modal__grid">' +
           '<div class="svc-modal__main">' +
-            (it.text ? '<p class="svc-modal__text">' + u.nl2br(it.text) + '</p>' : '') + includes +
+            (it.text ? '<p class="svc-modal__text">' + u.nl2br(it.text) + '</p>' : '') + advice + includes +
           '</div>' +
           '<aside class="svc-modal__aside" aria-label="Запись на программу">' +
             (facts ? '<dl class="svc-facts">' + facts + '</dl>' : '') +
             priceHTML(it, ' svc-price--lg') +
             '<div class="svc-modal__ctas">' + ctas + '</div>' +
-            linkHTML(it, ctx) +
+            (linkHTML(it, ctx) || (!it.guide ? '<a class="btn btn--ghost btn--block svc-modal__link" href="#tours" data-svc-link>Сравнить маршруты' + ico('arrow-right') + '</a>' : '')) +
             contactHTML(ctx) +
           '</aside>' +
         '</div>' +
@@ -498,10 +536,15 @@
       var a = e.target && e.target.closest ? e.target.closest('[data-svc-link],[data-lead]') : null;
       if (!a || !body.contains(a)) return;
       if (a.hasAttribute('data-svc-link')) {
-        e.preventDefault();
-        var href = a.getAttribute('href');
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        var destination = d.getElementById(a.hash.slice(1));
         close();
-        go(href);
+        // Общий обработчик якорей прокрутит страницу и обновит адрес.
+        // После закрытия переносим клавиатурный фокус в выбранный раздел.
+        if (destination) {
+          if (!destination.hasAttribute('tabindex')) destination.tabIndex = -1;
+          destination.focus({ preventScroll: true });
+        }
       } else if (NH.lead && NH.lead.open) {
         close();                         // форму заявки откроет модуль lead (делегированный обработчик)
       } else {

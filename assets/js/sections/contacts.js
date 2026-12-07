@@ -1,10 +1,4 @@
-/* =========================================================================
-   Новые Горизонты · секция «Контакты» (владелец: contacts)
-   Слева: карточки (адрес, телефоны с копированием, режим работы, онлайн-запись,
-   мессенджеры и соцсети) и нарисованная схема проезда с кнопками Яндекс Карт.
-   Интерактивная карта (contacts.map.url) грузится только по нажатию.
-   Справа: стеклянная карточка с формой заявки NH.lead.
-   ========================================================================= */
+/* Условная схема и переходы к внешним сервисам клуба. */
 (function (w, d, NH) {
   'use strict';
   if (!NH || !NH.u) return;
@@ -56,25 +50,8 @@
     var e = encodeURIComponent(q);
     return {
       open: 'https://yandex.ru/maps/?text=' + e,
-      route: 'https://yandex.ru/maps/?rtext=~' + e,
-      widget: 'https://yandex.ru/map-widget/v1/?text=' + e + '&z=16'   // виджет Яндекс Карт по адресу (грузится только по нажатию)
+      route: 'https://yandex.ru/maps/?rtext=~' + e
     };
-  }
-  /** Адрес для iframe: из ссылки или вставленного кода <iframe>; ссылки Яндекс Карт переводим на виджет. */
-  function embedUrl(raw) {
-    raw = str(raw);
-    if (!raw) return '';
-    var m = /<iframe[^>]*\ssrc=["']([^"']+)["']/i.exec(raw);
-    if (m) raw = m[1];
-    raw = raw.replace(/&amp;/g, '&');
-    if (/^\/\//.test(raw)) raw = 'https:' + raw;
-    if (!/^https:\/\/[^\s"'<>]+$/i.test(raw)) return '';
-    return raw.replace(/^(https:\/\/yandex\.[a-z]{2,3}\/)maps\/(?!-\/)[^?#]*\?/i, '$1map-widget/v1/?');
-  }
-  function providerName(url) {
-    if (/yandex\./i.test(url)) return 'Яндекс Карты';
-    if (/2gis\./i.test(url)) return '2ГИС';
-    return 'внешнего картографического сервиса';
   }
   function streetLabel(ct) {
     var s = str(ct.street).split(',')[0].trim() || str(ct.address).replace(/^г\.\s*[^,]+,\s*/i, '').split(',')[0].trim();
@@ -206,12 +183,6 @@
         '<span class="ct-card__icon" aria-hidden="true">' + ic('clock') + '</span>' +
         '<div class="ct-card__body"><h3 class="ct-card__label">Режим работы</h3><p class="ct-card__value ct-card__value--sm">' + u.nl2br(ct.hours) + '</p></div></article>');
     }
-    if (bookHref && bookHref !== '#') {
-      half.push('<a class="ct-card ct-card--book" href="' + u.esc(bookHref) + '"' + extAttr(/^https?:/i.test(bookHref)) + '>' +
-        '<span class="ct-card__icon" aria-hidden="true">' + ic('calendar-check') + '</span>' +
-        '<span class="ct-card__body"><span class="ct-card__label">Запись</span><span class="ct-card__value">' + u.esc(str(booking.label) || 'Онлайн-запись') + '</span></span>' +
-        '<span class="ct-card__go" aria-hidden="true">' + ic('arrow-up-right') + '</span></a>');
-    }
     if (email) {
       half.push('<article class="ct-card ct-card--mail" data-spotlight>' +
         '<span class="ct-card__icon" aria-hidden="true">' + ic('mail') + '</span>' +
@@ -230,33 +201,39 @@
     }
 
     // Схема проезда
-    var mapHTML = '', links = mapLinks(ct), live = '';
-    if (data.showMap !== false && (links || live)) {
-      var street = streetLabel(ct), addr = str(ct.address), prov = providerName(live);
-      mapHTML = '<figure class="ct-map"' + (live ? ' data-src="' + u.esc(live) + '"' : '') + ' data-reveal="up">' +
+    var mapHTML = '', links = mapLinks(ct);
+    if (data.showMap !== false && links) {
+      var street = streetLabel(ct), addr = str(ct.address);
+      mapHTML = '<figure class="ct-map" data-reveal="up">' +
         '<div class="ct-map__stage">' +
-          mapSVG(street, 'Схема проезда: ' + (str(ct.place) || 'база клуба') + (addr ? ', ' + addr : '')) +
-          '<span class="ct-map__chip" aria-hidden="true">' + ic('map') + 'Схема проезда</span>' +
+          mapSVG(street, 'Условная схема. ' + (str(ct.place) || 'база клуба') + (addr ? ', ' + addr : '')) +
+          '<span class="ct-map__chip" aria-hidden="true">' + ic('map') + 'Схема базы</span>' +
           '<div class="ct-map__tag" aria-hidden="true"><span class="ct-map__tag-name">' + u.esc(str(ct.place) || str(brand.name) || 'Мы здесь') + '</span>' +
             (street ? '<span class="ct-map__tag-addr">' + u.esc(street) + '</span>' : '') + '</div>' +
-          (live ? '<button type="button" class="ct-map__load" data-ct-live>' +
-            '<span class="ct-map__load-ic" aria-hidden="true">' + ic('globe') + '</span>' +
-            '<span class="ct-map__load-txt"><b>Загрузить <span class="ct-map__load-long">интерактивную </span>карту</b><small>' + u.esc(prov === 'Яндекс Карты' ? 'Яндекс Карты' : 'Внешний сервис карт') + ', по нажатию</small></span></button>' : '') +
         '</div>' +
         '<figcaption class="ct-map__bar"><div class="ct-map__btns">' +
-          (links ? '<a class="btn btn--primary btn--sm" href="' + u.esc(links.route) + '" target="_blank" rel="noopener noreferrer">' + ic('route') + '<span>Построить маршрут</span></a>' +
-                   '<a class="btn btn--glass btn--sm" href="' + u.esc(links.open) + '" target="_blank" rel="noopener noreferrer">' + ic('map') + '<span>Открыть в Яндекс Картах</span></a>' : '') +
-          (live ? '<button type="button" class="btn btn--ghost btn--sm ct-map__live-btn" data-ct-live aria-pressed="false">' + ic('globe') + '<span>Интерактивная карта</span></button>' : '') +
-        '</div>' +
-        (live ? '<p class="ct-map__note">' + ic('info') + '<span>Интерактивная карта загружается с сервиса ' + u.esc(prov) + ' только после нажатия на кнопку. Сервис может использовать собственные файлы cookie.</span></p>' : '') +
-        '</figcaption></figure>';
+          '<a class="btn btn--glass btn--sm" href="' + u.esc(links.route) + '"' + extAttr(true) + '>' + ic('route') + '<span>Построить маршрут</span></a>' +
+          '<a class="btn btn--glass btn--sm" href="' + u.esc(links.open) + '"' + extAttr(true) + '>' + ic('map') + '<span>Открыть в Яндекс Картах</span></a>' +
+        '</div><p class="ct-map__note">Схема условная. Точку сбора на выезд уточните у клуба.</p></figcaption></figure>';
     }
 
-    // Форма
-    var title = str(data.formTitle) || 'Оставить заявку';
-    var form = NH.lead && NH.lead.formHTML
-      ? NH.lead.formHTML({ idPrefix: 'ct-lead' })
-      : (phones.length ? '<p class="ct-form__fallback">Позвоните нам: <a href="' + u.esc(u.phoneHref(phones[0].number)) + '">' + u.esc(u.formatPhone(phones[0].number)) + '</a></p>' : '');
+    // Запись оформляется в кабинете клуба на внешнем сервисе.
+    var hasBooking = /^https:\/\/(?:[a-z0-9-]+\.)*dikidi\.(?:net|ru|online)\//i.test(bookHref);
+    var panel = '<div class="ct-bookcol"><article class="ct-book" aria-labelledby="ct-book-title" data-reveal="up">' +
+      '<span class="ct-book__orb" aria-hidden="true"></span>' +
+      '<div class="ct-book__row"><span class="ct-book__badge" aria-hidden="true">' + ic('calendar-check') + '</span>' +
+      '<h3 class="ct-book__title" id="ct-book-title">' + (hasBooking ? 'Запись в клуб' : 'Связаться с клубом') + '</h3></div>' +
+      (hasBooking ?
+        '<ol class="ct-book__steps">' +
+          '<li>Откройте страницу клуба в DIKIDI и выберите услугу.</li>' +
+          '<li>Посмотрите доступные даты, стоимость и условия участия.</li>' +
+          '<li>Оформите запись в DIKIDI и проверьте, что она подтверждена.</li>' +
+        '</ol>' +
+        '<a class="btn btn--primary" href="' + u.esc(bookHref) + '"' + extAttr(true) + ' aria-describedby="ct-book-note"><span>Перейти в DIKIDI</span>' + ic('arrow-up-right') + '</a>' +
+        '<p class="ct-book__note" id="ct-book-note">Откроется новая вкладка. Сам переход место не бронирует.</p>' : '') +
+      '<div class="ct-book__help"><p>' + (hasBooking ? 'Нет нужного выезда или остались вопросы?' : 'Уточните программу, даты и условия участия.') + '</p>' +
+      '<a href="https://t.me/new_gorizons"' + extAttr(true) + '>Задать вопрос в Telegram' + ic('arrow-up-right') + '</a></div>' +
+      '</article></div>';
 
     var head = '<div class="section-head ct-head">' +
       (str(data.eyebrow) ? '<span class="eyebrow" data-reveal="up">' + u.esc(data.eyebrow) + '</span>' : '') +
@@ -267,16 +244,9 @@
     var cards = half.concat(wide).join('');
     return '<div class="ct-bg" aria-hidden="true">' + topo() + '</div>' +
       '<div class="container">' + head +
-      '<div class="ct-grid' + (mapHTML ? '' : ' ct-grid--nomap') + (cards ? '' : ' ct-grid--noinfo') + '">' +
+      '<div class="ct-grid' + (mapHTML ? '' : ' ct-grid--nomap') + (cards ? '' : ' ct-grid--noinfo') + '">' + panel +
         (cards ? '<div class="ct-info"><div class="ct-cards" data-reveal-stagger="80">' + cards + '</div></div>' : '') +
         (mapHTML ? '<div class="ct-mapcol">' + mapHTML + '</div>' : '') +
-        '<div class="ct-formcol"><div class="ct-form" data-lead-host data-reveal="up" data-reveal-delay="120">' +
-          '<span class="ct-form__orb" aria-hidden="true"></span>' +
-          '<div class="ct-form__head"><div class="ct-form__row"><span class="ct-form__badge" aria-hidden="true">' + ic('send') + '</span>' +
-          '<h3 class="ct-form__title">' + u.esc(title) + '</h3></div>' +
-          (str(data.formText) ? '<p class="ct-form__text">' + u.esc(data.formText) + '</p>' : '') + '</div>' +
-          form +
-        '</div></div>' +
       '</div></div>';
   }
 
@@ -285,15 +255,7 @@
     var offs = [], timers = [];
     function add(f) { if (typeof f === 'function') offs.push(f); }
 
-    // форма заявки
-    var card = el.querySelector('.ct-form'), form = card && card.querySelector('form[data-lead-form]');
-    if (form && NH.lead && NH.lead.bind) {
-      add(NH.lead.bind(form, {
-        onSuccess: function () { card.classList.add('is-sent'); },
-        onReset: function () { card.classList.remove('is-sent'); }
-      }));
-      if (NH.lead.refresh) add(NH.on('content', function () { NH.lead.refresh(form); }));
-    }
+    var card = el.querySelector('.ct-book');
     if (card) {
       add(u.inView(card, function (en) { card.classList.toggle('is-live', !!en.isIntersecting); }, { once: false, both: true, rootMargin: '80px 0px' }));
     }
@@ -327,43 +289,6 @@
         add(u.on(stage, 'pointermove', move));
         add(u.on(stage, 'pointerleave', function () { stage.style.setProperty('--px', '0'); stage.style.setProperty('--py', '0'); }));
       }
-      var barBtn = map.querySelector('.ct-map__live-btn');
-      function setBar(on) {
-        if (!barBtn) return;
-        barBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        var label = barBtn.querySelector('span');
-        if (label) label.textContent = on ? 'Вернуть схему' : 'Интерактивная карта';
-      }
-      add(u.delegate(map, 'click', '[data-ct-live]', function (e, btn) {
-        e.preventDefault();
-        if (NH.isPreview) { if (NH.toast) NH.toast('В предпросмотре интерактивная карта не загружается', 'info', 2600); return; }
-        var cur = stage.querySelector('.ct-map__live');
-        if (cur) {
-          cur.parentNode.removeChild(cur);
-          map.classList.remove('is-iframe');
-          setBar(false);
-          return;
-        }
-        var src = map.getAttribute('data-src') || '';
-        if (!/^https:\/\//i.test(src)) return;
-        // iframe создаётся только сейчас, по явному действию посетителя
-        var box = d.createElement('div'); box.className = 'ct-map__live is-loading';
-        box.innerHTML = '<span class="ct-map__spin" aria-hidden="true"></span>';
-        var f = d.createElement('iframe');
-        f.title = 'Интерактивная карта: ' + (str(u.get(ctx, 'content.contacts.address', '')) || 'как нас найти');
-        f.setAttribute('allowfullscreen', '');
-        f.setAttribute('loading', 'eager');
-        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-        var done = function () { box.classList.remove('is-loading'); box.classList.add('is-loaded'); };
-        f.addEventListener('load', done);
-        timers.push(setTimeout(done, 9000));
-        f.src = src;
-        box.appendChild(f);
-        stage.appendChild(box);
-        map.classList.add('is-iframe');
-        setBar(true);
-        if (btn !== barBtn && barBtn) { try { barBtn.focus({ preventScroll: true }); } catch (er) { /* noop */ } }
-      }));
     }
 
     return function cleanup() {

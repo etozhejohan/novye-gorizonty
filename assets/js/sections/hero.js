@@ -221,7 +221,7 @@
     var ids = NH.render && NH.render.visible ? NH.render.visible(ctx.content).filter(function (id) { return NH.sections[id]; }) : [];
     var i = ids.indexOf('hero'), next = i >= 0 ? ids[i + 1] : ids[0];
     if (!next || next === 'hero') return '';
-    return '<a class="hero-scroll hero-a" style="--d:1180ms" href="#' + esc(next) + '" aria-label="Прокрутить к следующему разделу">' +
+    return '<a class="hero-scroll hero-a" style="--d:1180ms" href="#' + esc(next) + '" aria-label="Листайте к следующему разделу">' +
       '<span class="hero-scroll__mouse" aria-hidden="true"><i></i></span><span class="hero-scroll__txt" aria-hidden="true">Листайте</span></a>';
   }
 
@@ -297,7 +297,7 @@
     render: function (data, ctx) {
       data = data || {};
       ctx = ctx || {};
-      var motion = ctx.motion || NH.motion || 'full', full = motion === 'full';
+      var motion = u.reducedMotion() ? 'off' : ctx.motion || NH.motion || 'full', full = motion === 'full';
       var season = initialSeason(data, ctx), bg = bgOf(data, motion);
       var brand = u.get(ctx.content, 'brand.name', '');
       var title = str(data.title) || str(brand);
@@ -327,7 +327,7 @@
     mount: function (el, data, ctx) {
       var root = el.querySelector('.hero');
       if (!root) return function () {};
-      var motion = NH.motion || 'full', full = motion === 'full';
+      var motion = u.reducedMotion() ? 'off' : NH.motion || 'full', full = motion === 'full';
       var touch = u.isTouch();
       var bgType = root.getAttribute('data-bg');
       var alive = true, offs = [], timers = [], intervals = [];

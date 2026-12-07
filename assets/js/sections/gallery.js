@@ -191,7 +191,7 @@
 
   function tile(it, p) {
     var media = it.kind !== 'image';
-    var label = (media ? 'Смотреть видео' : 'Открыть фото') + (it.caption ? ': ' + it.caption : '');
+    var label = media ? 'Смотреть видео' : 'Открыть фото';
     var visual;
     if (it.kind === 'image') {
       visual = '<img class="gal-tile__img" src="' + esc(it.url) + '" alt="' + esc(it.alt || it.caption) + '" loading="lazy" decoding="async" draggable="false">';
@@ -205,15 +205,16 @@
     var tone = it.category ? (TONES[it.category.toLowerCase()] || 'other') : '';
     var badge = NH.media && NH.media.badge ? (it.kind === 'image' ? NH.media.badge(it.ref) : (it.posterRef ? NH.media.badge(it.posterRef) : '')) : '';
     return '<li class="gal-item' + (media ? ' gal-item--video' : '') + '" data-i="' + it.i + '"' + (p ? ' style="grid-area:' + area(p) + '"' : ' hidden') + '>' +
-      '<button type="button" class="gal-tile" data-cursor="Смотреть" aria-label="' + esc(label) + '">' +
-        '<span class="gal-tile__media">' + visual + '</span>' +
+      '<button type="button" class="gal-tile" data-cursor="Смотреть">' +
+        '<span class="visually-hidden">' + esc(label) + '</span>' +
+        '<span class="gal-tile__media"' + (it.caption ? ' aria-hidden="true"' : '') + '>' + visual + '</span>' +
         '<span class="gal-tile__shade" aria-hidden="true"></span>' +
         '<span class="gal-tile__shine" aria-hidden="true"></span>' +
         (media ? '<span class="gal-play" aria-hidden="true"><span class="gal-play__ring"></span>' + PLAY + '</span>' +
                  '<span class="gal-tile__kind" aria-hidden="true">' + icon('film') + 'Видео</span>'
                : '<span class="gal-tile__zoom" aria-hidden="true">' + icon('maximize') + '</span>') +
-        ((it.caption || it.category) ? '<span class="gal-tile__cap" aria-hidden="true">' +
-          (it.category ? '<span class="gal-tile__cat" data-tone="' + tone + '">' + esc(it.category) + '</span>' : '') +
+        ((it.caption || it.category) ? '<span class="gal-tile__cap">' +
+          (it.category ? '<span class="gal-tile__cat" data-tone="' + tone + '">' + esc(it.category) + '</span> ' : '') +
           (it.caption ? '<span class="gal-tile__title">' + esc(it.caption) + '</span>' : '') + '</span>' : '') +
         badge +
       '</button></li>';

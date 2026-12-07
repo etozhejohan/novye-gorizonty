@@ -171,7 +171,6 @@
     render: function (data, ctx) {
       data = data || {}; ctx = ctx || {};
       var c = ctx.content || (NH.store && NH.store.content) || {};
-      var brand = c.brand || {};
       var home = NH.page === 'home';
       var nav = Array.isArray(ctx.nav) ? ctx.nav : [];
       var phones = phonesOf(c);
@@ -183,13 +182,12 @@
       };
       var nyOn = false;
       try { nyOn = !!(NH.ny && NH.ny.isOn && NH.ny.isOn()); } catch (e) { nyOn = false; }
-      var name = String(brand.name || '');
       var h = '';
 
       h += '<div class="hdr-bar"><div class="hdr-inner"><span class="hdr-glass" aria-hidden="true"></span>';
 
       // логотип
-      h += '<a class="site-logo hdr-logo" href="' + (home ? '#top' : u.esc(NH.root + 'index.html')) + '" aria-label="' + u.esc((name ? name + ', ' : '') + 'на главную') + '">' + logoInner(c) + '</a>';
+      h += '<a class="site-logo hdr-logo" href="' + (home ? '#top' : u.esc(NH.root + 'index.html')) + '">' + logoInner(c) + '<span class="visually-hidden">На главную</span></a>';
 
       // меню (десктоп)
       if (nav.length) {

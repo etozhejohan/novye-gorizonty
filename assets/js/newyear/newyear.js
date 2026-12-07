@@ -915,9 +915,9 @@
     var el = d.createElement('div');
     var fw = cfg.fireworks && motion() === 'full';
     var folded = u.ss.get(SS_FOLD, '') === '1';
-    var mode = '', last = {}, flip = {}, timer = 0, midT = 0, inT = 0, popT = 0, labelMin = -1, alive = true;
+    var mode = '', last = {}, flip = {}, timer = 0, midT = 0, inT = 0, popT = 0, alive = true;
     el.className = 'ny-cd' + (folded ? ' is-folded' : '');
-    el.setAttribute('role', 'group');
+    el.setAttribute('role', 'region');
     el.setAttribute('aria-label', 'Обратный отсчёт до Нового года');
     var snd = cfg.sound ? '<button type="button" class="ny-cd__btn ny-cd__snd" data-ny-cd="sound" aria-pressed="' + (Sound.enabled() ? 'true' : 'false') + '" aria-label="Праздничные звуки">' +
       '<span class="ny-cd__ic-on">' + ic('volume') + '</span><span class="ny-cd__ic-off">' + ic('volume-off') + '</span></button>' : '';
@@ -925,13 +925,14 @@
       '<span class="ny-cd__cap" aria-hidden="true"></span>' +
       '<button type="button" class="ny-cd__main" data-ny-cd="main">' +
         '<span class="ny-cd__badge" aria-hidden="true">' + ic('gift') + '<span class="ny-cd__days"></span></span>' +
-        '<span class="ny-cd__txt" aria-hidden="true">' +
+        '<span class="ny-cd__txt">' +
           '<span class="ny-cd__label">До Нового года</span>' +
           '<span class="ny-cd__time">' +
             '<span class="ny-cd__d"><b data-u="d">0</b><small data-u="dl">дн</small></span>' +
             '<span class="ny-cd__clock"><b data-u="h">00</b><i>:</i><b data-u="m">00</b><i>:</i><b data-u="s">00</b></span>' +
           '</span>' +
           '<span class="ny-cd__year">' + u.esc(String(T.year)) + '</span>' +
+          '<span class="visually-hidden">' + (fw ? 'Запустить салют' : 'Показать поздравление') + '</span>' +
         '</span>' +
       '</button>' +
       '<span class="ny-cd__tools">' + snd +
@@ -956,14 +957,10 @@
       last[key] = val;
     }
     function aria(tl) {
-      var s;
-      if (mode === 'party') s = 'С Новым ' + T.year + ' годом!';
-      else {
-        s = 'До Нового года ' + tl.d + ' ' + u.plural(tl.d, ['день', 'дня', 'дней']) + ', ' + tl.h + ' ' + u.plural(tl.h, ['час', 'часа', 'часов']) + ', ' + tl.m + ' ' + u.plural(tl.m, ['минута', 'минуты', 'минут']) + '.';
-      }
-      if (folded) s += ' Показать отсчёт.';
-      else if (fw) s += ' Нажмите, чтобы запустить салют.';
-      mainBtn.setAttribute('aria-label', s);
+      if (folded) {
+        var days = mode === 'count' && tl.d > 0 ? tl.d + ' ' + u.plural(tl.d, ['день', 'дня', 'дней']) + ' до Нового года. ' : '';
+        mainBtn.setAttribute('aria-label', days + 'Показать отсчёт');
+      } else mainBtn.removeAttribute('aria-label');
       if (foldBtn) {
         foldBtn.setAttribute('aria-expanded', folded ? 'false' : 'true');
         foldBtn.setAttribute('aria-label', folded ? 'Показать отсчёт' : 'Свернуть отсчёт');
@@ -971,6 +968,7 @@
     }
     function render(force) {
       var now = Date.now(), tl = u.timeLeft(new Date(T.at));
+      var previousDays = daysBadge.textContent;
       var m2 = now >= T.at ? 'party' : 'count';
       if (m2 !== mode) {
         el.classList.toggle('is-party', m2 === 'party');
@@ -985,8 +983,7 @@
         put('h', pad2(tl.h)); put('m', pad2(tl.m)); put('s', pad2(tl.s));
         daysBadge.textContent = tl.d > 0 ? String(tl.d) : '';
       } else daysBadge.textContent = '';
-      var mm = Math.floor(now / 6e4);
-      if (force || mm !== labelMin) { labelMin = mm; aria(tl); }
+      if (force || daysBadge.textContent !== previousDays) aria(tl);
     }
     function tick() {
       timer = 0;

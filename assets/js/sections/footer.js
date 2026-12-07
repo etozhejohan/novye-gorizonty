@@ -100,7 +100,7 @@
       try { inner = NH.logo({ variant: 'full', cls: 'ft-logo__art', name: name || undefined, descriptor: str(brand.descriptor) }); } catch (e) { inner = ''; }
     }
     if (!inner) inner = '<span class="ft-logo__name">' + u.esc(name || 'Новые Горизонты') + '</span>';
-    return '<a class="ft-logo" href="' + u.esc(href) + '" aria-label="' + u.esc((name || 'Новые Горизонты') + ': на главную') + '">' + inner + '</a>';
+    return '<a class="ft-logo" href="' + u.esc(href) + '">' + inner + '<span class="visually-hidden">На главную</span></a>';
   }
 
   function contactsHTML(c, ctx) {

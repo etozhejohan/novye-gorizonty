@@ -311,7 +311,8 @@ html.motion-full .svc-badge::after{animation:svc-badge-shine 4.6s var(--ease-in-
 .svc-card__incl{display:none}
 .svc-card__foot{display:flex;flex-direction:column;gap:14px;padding-top:16px;border-top:1px solid var(--line)}
 .svc-card__actions{display:flex;flex-wrap:wrap;gap:8px}
-.svc-card__actions .btn{flex:1 1 auto;padding-inline:15px}
+.svc-card__actions .btn{flex:1 1 auto;padding-inline:15px;min-height:44px}
+.svc-card__chips .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 
 /* ---------- цена ---------- */
 .svc-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
@@ -508,7 +509,10 @@ html.motion-soft .svc-modal:not(.svc-modal--still) .svc-includes li{animation-na
 .svc-price--lg.svc-price--text .svc-price__value{font-size:1.4rem}
 .svc-price--lg.svc-price--note .svc-price__value{font-size:1.02rem}
 .svc-modal__ctas{display:grid;gap:10px}
-.svc-modal__ctas .btn{min-height:54px}
+.svc-modal__ctas .btn{min-height:54px;padding-inline:12px;white-space:normal;text-align:center}
+.svc-modal__aside .svc-modal__link{white-space:normal;padding-inline:10px;text-align:left}
+.svc-modal__aside .svc-fact dt,.svc-modal__contacts .svc-modal__contacts-title{color:var(--text-2)}
+.svc-modal__main,.svc-modal__contact,.svc-modal__tags .chip{min-width:0;overflow-wrap:anywhere;white-space:normal}
 .svc-paynote{display:grid;gap:10px;padding-top:2px}
 .svc-paynote__text{display:flex;gap:9px;align-items:flex-start;font-size:.82rem;line-height:1.5;color:var(--text-2)}
 .svc-paynote__text .icon{flex:none;font-size:17px;margin-top:1px;color:var(--success)}
@@ -542,8 +546,11 @@ html.motion-soft .svc-modal:not(.svc-modal--still) .svc-includes li{animation-na
     background:rgba(var(--bg-rgb),.82);border-top:1px solid var(--line-2);
     -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
   }
-  .svc-modal__bar-actions{display:flex;gap:8px;margin-left:auto;flex:none}
-  .svc-modal__bar .btn{min-height:46px;padding-inline:16px}
+  .svc-modal__bar-actions{display:flex;gap:8px;margin-left:auto;flex:1;min-width:0}
+  .svc-modal__bar .btn{flex:1;min-height:46px;padding-inline:8px;white-space:normal;text-align:center}
+  .svc-modal__bar .btn .icon{flex:none}
+  .svc-detail .nh-modal__body{scroll-padding-bottom:85px}
+  .svc-modal__aside .svc-modal__ctas{display:none}
   .svc-price--bar{flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
   .svc-price--bar .svc-price__value{font-size:1.2rem}
   .svc-price--bar .svc-price__note{font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

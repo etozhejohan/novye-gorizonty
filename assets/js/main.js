@@ -14,9 +14,15 @@
     var el; try { el = d.querySelector(hash); } catch (e) { return; }
     if (!el) return;
     var y = el.getBoundingClientRect().top + w.scrollY - (parseInt(getComputedStyle(d.documentElement).getPropertyValue('--header-h'), 10) || 70);
-    w.scrollTo({ top: Math.max(0, y), behavior: instant || NH.motion === 'off' ? 'auto' : 'smooth' });
+    w.scrollTo({ top: Math.max(0, y), behavior: instant || NH.motion === 'off' || u.reducedMotion() ? 'instant' : 'smooth' });
   }
   NH.scrollTo = scrollToHash;
+
+  function focusDestination(target) {
+    if (!target) return;
+    if (!target.hasAttribute('tabindex') && target.tabIndex < 0) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
 
   function boot() {
     NH.store.init().then(function (content) {
@@ -27,7 +33,17 @@
       d.documentElement.classList.add('is-ready');
       var finish = function () {
         NH.emit('ready', content);
-        if (w.location.hash) setTimeout(function () { scrollToHash(w.location.hash, true); }, 50);
+        var hash = w.location.hash;
+        if (!hash) return;
+        // Шрифты меняют высоту карточек и положение якоря после первой отрисовки.
+        w.requestAnimationFrame(function () {
+          (d.fonts ? d.fonts.ready : Promise.resolve()).then(function () {
+            var target = d.getElementById(hash.slice(1));
+            if (!target || w.location.hash !== hash || (d.activeElement !== d.body && d.activeElement !== target)) return;
+            scrollToHash(hash, true);
+            focusDestination(target);
+          });
+        });
       };
       finish();
     }).catch(function (e) {
@@ -45,6 +61,7 @@
     if (!target) return;
     e.preventDefault();
     scrollToHash(href);
+    if (e.detail === 0) focusDestination(target);
     if (w.history && w.history.replaceState && !NH.isPreview) w.history.replaceState(null, '', href);
   });
 
